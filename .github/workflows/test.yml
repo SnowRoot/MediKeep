@@ -52,10 +52,6 @@ jobs:
   backend-tests:
     runs-on: ubuntu-latest
     name: Backend Tests
-    # TODO: Remove continue-on-error once pre-existing test failures are fixed.
-    # Frontend already blocks on new failures (see known-test-failures.txt);
-    # backend needs the same treatment - see TECHNICAL_DEBT.md.
-    continue-on-error: true
 
     steps:
       - uses: actions/checkout@v7

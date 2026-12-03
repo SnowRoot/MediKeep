@@ -305,7 +305,18 @@ describe('MantineProcedureForm', () => {
 
   describe('Form Submission', () => {
     test('calls onSubmit when form is submitted', () => {
-      render(<MantineProcedureForm {...defaultProps} />);
+      // RecordForm validates the required fields (procedure_name,
+      // procedure_date) before onSubmit runs, so submit with them filled
+      render(
+        <MantineProcedureForm
+          {...defaultProps}
+          formData={{
+            ...defaultProps.formData,
+            procedure_name: 'MRI Scan',
+            procedure_date: '2024-01-15',
+          }}
+        />
+      );
 
       const form = document.querySelector('form');
       fireEvent.submit(form);
@@ -314,7 +325,17 @@ describe('MantineProcedureForm', () => {
     });
 
     test('prevents default form submission', () => {
-      render(<MantineProcedureForm {...defaultProps} />);
+      // Submit with the required fields filled so RecordForm lets it through
+      render(
+        <MantineProcedureForm
+          {...defaultProps}
+          formData={{
+            ...defaultProps.formData,
+            procedure_name: 'MRI Scan',
+            procedure_date: '2024-01-15',
+          }}
+        />
+      );
 
       const form = document.querySelector('form');
       fireEvent.submit(form);

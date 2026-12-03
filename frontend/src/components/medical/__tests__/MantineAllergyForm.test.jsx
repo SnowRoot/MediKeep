@@ -261,7 +261,18 @@ describe('MantineAllergyForm', () => {
 
   describe('Form Submission', () => {
     test('calls onSubmit when form is submitted', () => {
-      render(<MantineAllergyForm {...defaultProps} />);
+      // RecordForm validates the required fields (allergen, severity) before
+      // onSubmit runs, so submit with them filled
+      render(
+        <MantineAllergyForm
+          {...defaultProps}
+          formData={{
+            ...defaultProps.formData,
+            allergen: 'Peanut',
+            severity: 'mild',
+          }}
+        />
+      );
 
       // Submit via the form element directly
       const form = document.querySelector('form');
@@ -283,7 +294,17 @@ describe('MantineAllergyForm', () => {
     });
 
     test('prevents default form submission', async () => {
-      render(<MantineAllergyForm {...defaultProps} />);
+      // Submit with the required fields filled so RecordForm lets it through
+      render(
+        <MantineAllergyForm
+          {...defaultProps}
+          formData={{
+            ...defaultProps.formData,
+            allergen: 'Peanut',
+            severity: 'mild',
+          }}
+        />
+      );
 
       // BaseMedicalForm renders a <form> element
       const form = document.querySelector('form');
@@ -646,20 +667,18 @@ describe('MantineAllergyForm', () => {
     });
 
     test('allows minimal data entry for urgent situations', () => {
-      render(<MantineAllergyForm {...defaultProps} />);
-
-      // Only fill required fields for urgent documentation
-      fireEvent.change(
-        screen.getByLabelText(/medical:allergies\.allergen\.label/),
-        {
-          target: { value: 'Unknown medication' },
-        }
-      );
-      fireEvent.change(
-        screen.getByLabelText(/medical:allergies\.reaction\.label/),
-        {
-          target: { value: 'Severe allergic reaction' },
-        }
+      // RecordForm validates the required fields (allergen, severity) before
+      // onSubmit runs. Simulate an urgent entry by providing only those
+      // required fields; every other field stays empty
+      render(
+        <MantineAllergyForm
+          {...defaultProps}
+          formData={{
+            ...defaultProps.formData,
+            allergen: 'Unknown medication',
+            severity: 'severe',
+          }}
+        />
       );
 
       // Submit the form directly

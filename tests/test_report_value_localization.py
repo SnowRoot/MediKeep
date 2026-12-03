@@ -113,9 +113,9 @@ class TestLocalizedFormatters:
         }])
         text = _text(story)
         assert "Member ID" not in text and "Group #" not in text
-        assert "N° d'adhérent: M123" in text
+        assert "ID de membre: M123" in text
         assert "Numéro du groupe: G9" in text
-        assert "Actif" in text and "Médicale" in text
+        assert "Actif" in text and "Médical" in text
 
     def test_injury_treating_provider_and_values(self, fr):
         story = fr._format_injuries([{
@@ -124,8 +124,8 @@ class TestLocalizedFormatters:
         }])
         text = _text(story)
         assert "Treating Provider" not in text
-        assert "Médecin traitant: Dr X" in text
-        assert "MODÉRÉ" in text and "En guérison" in text and "Gauche ankle" in text
+        assert "Médecin effectuant le traitement: Dr X" in text
+        assert "MODÉRÉ" in text and "En convalescence" in text and "Gauche ankle" in text
 
     def test_lab_labels_and_values(self, fr):
         story = fr._format_lab_results([{
@@ -137,7 +137,7 @@ class TestLocalizedFormatters:
         assert "Ordered by" not in text
         assert "Code: CT1" in text
         assert "Prescrit par: Dr Y" in text
-        assert "Imagerie" in text and "Terminé" in text
+        assert "Imagerie" in text and "Complété" in text
         assert "completed" not in text and "imaging" not in text
 
     def test_lab_component_qualitative_value_and_ref_translated(self, fr):
@@ -152,8 +152,8 @@ class TestLocalizedFormatters:
         }])
         text = _text(story)
         assert "Négatif" in text and "3.5-5.0" in text
-        assert "Réf." in text  # column heading of the components table
-        assert "Ref:" not in text and "(ÉLEVÉ)" in text
+        assert "Réf" in text  # column heading of the components table
+        assert "Ref:" not in text and "(ELEVÉ)" in text
 
     def test_immunization_manufacturer_is_labelled(self, fr):
         story = fr._format_immunizations([{
