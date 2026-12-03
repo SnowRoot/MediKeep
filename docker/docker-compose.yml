@@ -94,6 +94,45 @@ services:
     networks:
       - medikeep-network
 
+  # MCP server exposing the MediKeep API as LLM tools (for Open WebUI & co).
+  # Docs: docs/MCP_INTEGRATION.md. Enable writes with MCP_ALLOW_WRITE=true.
+  medikeep-mcp:
+    build:
+      context: ..
+      dockerfile: medikeep_mcp/Dockerfile
+    container_name: medikeep-mcp
+    ports:
+      - ${MCP_PORT_HOST:-8090}:8080
+    environment:
+      MEDIKEEP_BASE_URL: http://medikeep-app:8000
+      # Either username/password (auto re-login) or a static JWT.
+      MEDIKEEP_USERNAME: ${MEDIKEEP_USERNAME:-}
+      MEDIKEEP_PASSWORD: ${MEDIKEEP_PASSWORD:-}
+      MEDIKEEP_API_TOKEN: ${MEDIKEEP_API_TOKEN:-}
+      # Needed only if the account has TOTP two-factor auth enabled.
+      MEDIKEEP_TOTP_SECRET: ${MEDIKEEP_TOTP_SECRET:-}
+      MCP_ALLOW_WRITE: ${MCP_ALLOW_WRITE:-false}
+      MCP_REQUEST_TIMEOUT: ${MCP_REQUEST_TIMEOUT:-30}
+      TZ: ${TZ:-America/New_York}
+    depends_on:
+      medikeep-app:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import socket; socket.create_connection(('127.0.0.1', 8080), timeout=5).close()",
+        ]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped
+    networks:
+      - medikeep-network
+
 volumes:
   postgres_data-prod:
     driver: local
