@@ -275,3 +275,11 @@ ODIC SSO(keycloak, authlia, etc) should be supported but I haven't tested them y
 See [SSO Quick Start](app/docs/SSO_QUICK_START.md) for google/github.
 
 See [SSO Full Guide](app/docs/SSO_SETUP_GUIDE.md) for a more detailed guide.
+
+## MCP / LLM Integration
+
+MediKeep can be exposed to LLM-based chat UIs (Open WebUI, Claude, Cursor, ...) through a standalone MCP (Model Context Protocol) server. It talks to the MediKeep REST API and registers its endpoints as LLM tools — **no changes to the MediKeep app itself** are required.
+
+- Read tools (search, list, profile) are always available; write tools (`add_*`) are opt-in with `MCP_ALLOW_WRITE=true`. There are no delete tools.
+- `docker/docker-compose.yml` already includes a ready-to-use `medikeep-mcp` service (host port 8090, endpoint `http://<host>:8090/mcp`).
+- Full setup (Docker or standalone), configuration reference and the Open WebUI connection guide: [MCP Integration Guide](docs/MCP_INTEGRATION.md).

@@ -83,6 +83,35 @@ The `docker/docker-compose.yml` already includes a `medikeep-mcp` service.
 
    The MCP endpoint is served at `http://<host>:8090/mcp`.
 
+## Adding to an existing deployment
+
+The MCP server is fully standalone: it only needs HTTP access to a running
+MediKeep instance. Your app keeps running on whatever image it already uses —
+no app upgrade, restart or data migration is required.
+
+One caveat: the `medikeep-mcp` image is **built from source** (build context
+is the repository root), not pulled from a registry. So the directory where
+you run `docker compose` must contain the `medikeep_mcp/` folder.
+
+1. Make sure your checkout contains the MCP code (e.g. merge the
+   `feat/mcp-server` branch, or check it out in the same directory).
+2. Add the `medikeep-mcp` service from `docker/docker-compose.yml` to your
+   existing compose file (or just use `docker/docker-compose.yml` as your
+   file). Adjust `MEDIKEEP_BASE_URL` if your app service has a different
+   name, and make sure both services share a network.
+3. Set `MEDIKEEP_USERNAME` / `MEDIKEEP_PASSWORD` (plus
+   `MEDIKEEP_TOTP_SECRET` if the account has 2FA) in your `.env`.
+4. Build and start only the new service — the existing services are
+   untouched:
+
+   ```sh
+   docker compose up -d --build medikeep-mcp
+   ```
+
+If you prefer not to touch the existing compose file at all, run the service
+as a standalone container instead, pointing `MEDIKEEP_BASE_URL` at the app's
+reachable URL (host-published port or LAN address).
+
 ## Running standalone (without Docker)
 
 ```sh
