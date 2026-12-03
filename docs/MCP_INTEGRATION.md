@@ -89,9 +89,10 @@ The MCP server is fully standalone: it only needs HTTP access to a running
 MediKeep instance. Your app keeps running on whatever image it already uses —
 no app upgrade, restart or data migration is required.
 
-One caveat: the `medikeep-mcp` image is **built from source** (build context
-is the repository root), not pulled from a registry. So the directory where
-you run `docker compose` must contain the `medikeep_mcp/` folder.
+One caveat: the `medikeep-mcp` service in `docker/docker-compose.yml` is
+**built from source** (build context is the repository root). So the
+directory where you run `docker compose` must contain the `medikeep_mcp/`
+folder — unless you use the prebuilt image instead (see below).
 
 1. Make sure your checkout contains the MCP code (e.g. merge the
    `feat/mcp-server` branch, or check it out in the same directory).
@@ -111,6 +112,30 @@ you run `docker compose` must contain the `medikeep_mcp/` folder.
 If you prefer not to touch the existing compose file at all, run the service
 as a standalone container instead, pointing `MEDIKEEP_BASE_URL` at the app's
 reachable URL (host-published port or LAN address).
+
+## Using the prebuilt image (no source needed)
+
+The repository's CI publishes a multi-arch image (linux/amd64 + linux/arm64)
+to GHCR whenever a commit lands on `main` or a release is published. The
+image name follows the repository owner: `ghcr.io/<owner>/medikeep-mcp`
+(e.g. `ghcr.io/snowroot/medikeep-mcp` for the SnowRoot fork).
+
+Anyone can run it without cloning the repository:
+
+```sh
+docker run -d --name medikeep-mcp \
+  --restart unless-stopped \
+  -p 8090:8080 \
+  -e MEDIKEEP_BASE_URL=http://localhost:8000 \
+  -e MEDIKEEP_USERNAME=you@example.com \
+  -e MEDIKEEP_PASSWORD=your-password \
+  ghcr.io/snowroot/medikeep-mcp:latest
+```
+
+In compose, replace the `build:` block of the `medikeep-mcp` service with
+`image: ghcr.io/snowroot/medikeep-mcp:latest` (keep the same env vars,
+ports and network). Since the package is public, no registry login is
+required to pull it.
 
 ## Running standalone (without Docker)
 
