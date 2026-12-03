@@ -348,11 +348,16 @@ class TestFhirBundleImporter:
             importer.to_bundle(b"[]", "x.json")
 
     def test_rejects_deeply_nested_json(self):
-        """Test that JSON nested past the parser's limit is rejected, not a crash."""
+        """Test that JSON nested past the parser's limit is rejected, not a crash.
+
+        On Python 3.12 the C scanner raises RecursionError (message: "JSON is
+        nested too deeply"); newer Pythons can parse the depth and reject it
+        as a non-object root. Both are ImportFormatError, so match no message.
+        """
         data = b"[" * 100000 + b"]" * 100000
         importer = FhirBundleImporter()
         assert not importer.validate_format(data, "deep.json")
-        with pytest.raises(ImportFormatError, match="nested too deeply"):
+        with pytest.raises(ImportFormatError):
             importer.to_bundle(data, "deep.json")
 
     def test_detection_sniffs_the_head_without_parsing(self):

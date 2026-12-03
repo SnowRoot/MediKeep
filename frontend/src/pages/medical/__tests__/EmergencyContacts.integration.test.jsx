@@ -413,6 +413,11 @@ const defaultMedicalData = {
 // ============================================================
 describe('Emergency Contacts Page Integration Tests', () => {
   beforeEach(() => {
+    // handleViewContact calls the real useNavigate (BrowserRouter in the
+    // test renderer), writing ?view=<id> into the shared jsdom URL. Tests
+    // that open the view modal without closing it would leak that state to
+    // the next test, whose URL effect then auto-opens the view modal.
+    window.history.replaceState(null, '', '/');
     useMedicalData.mockReturnValue({ ...defaultMedicalData });
     useDataManagement.mockReturnValue({ ...mockDataManagement });
     usePersistedViewMode.mockReturnValue(['cards', vi.fn()]);
