@@ -262,7 +262,18 @@ describe('MantineImmunizationForm', () => {
 
   describe('Form Submission', () => {
     test('calls onSubmit when form is submitted', () => {
-      render(<MantineImmunizationForm {...defaultProps} />);
+      // RecordForm validates the required fields (vaccine_name,
+      // date_administered) before onSubmit runs, so submit with them filled
+      render(
+        <MantineImmunizationForm
+          {...defaultProps}
+          formData={{
+            ...defaultProps.formData,
+            vaccine_name: 'Influenza Vaccine',
+            date_administered: '2024-01-15',
+          }}
+        />
+      );
 
       const form = document.querySelector('form');
       fireEvent.submit(form);
@@ -280,7 +291,17 @@ describe('MantineImmunizationForm', () => {
     });
 
     test('prevents default form submission', () => {
-      render(<MantineImmunizationForm {...defaultProps} />);
+      // Submit with the required fields filled so RecordForm lets it through
+      render(
+        <MantineImmunizationForm
+          {...defaultProps}
+          formData={{
+            ...defaultProps.formData,
+            vaccine_name: 'Influenza Vaccine',
+            date_administered: '2024-01-15',
+          }}
+        />
+      );
 
       const form = document.querySelector('form');
       fireEvent.submit(form);
