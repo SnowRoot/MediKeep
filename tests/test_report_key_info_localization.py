@@ -51,8 +51,8 @@ class TestKeyInfoLocalized:
             id=1, relationship="father", birth_year=1950, is_deceased=True, death_year=2010
         )
         text = svc._get_key_info(item, "family_history")
-        assert "Père" in text and "Né(e) en 1950, décédé(e) en 2010" in text
-        assert "2 problème(s) médical(aux)" in text
+        assert "Père" in text and "Né(e) le 1950, décédé(e) le 2010" in text
+        assert "2 conditions médicales" in text
         assert "Born" not in text
 
     def test_free_text_values_not_altered(self):

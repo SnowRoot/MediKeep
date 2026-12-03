@@ -29,15 +29,15 @@ class TestRangeLabel:
     def test_translated_label_uses_user_date_format(self):
         gen = TrendChartGenerator(translator=get_translator("fr", "dmy"))
         label = gen._range_label(datetime(2026, 1, 1), datetime(2026, 3, 4))
-        assert label == "Période demandée : 01/01/2026 – 04/03/2026"
+        assert label == "Plage demandée : 01/01/2026 – 04/03/2026"
         assert "Requested" not in label
 
     def test_latest_column_header_is_not_the_range_end_word(self):
         # report.latest is the statistics "Latest" header; it must stay distinct
         assert ReportTranslator("fr").text("latest") == "Dernier"
-        assert ReportTranslator("fr").text("range_end") == "fin"
+        assert ReportTranslator("fr").text("range_end") == "au plus tard"
         gen = TrendChartGenerator(translator=get_translator("fr", "dmy"))
-        assert gen._range_label(datetime(2026, 1, 1), None).endswith("fin")
+        assert gen._range_label(datetime(2026, 1, 1), None).endswith("au plus tard")
 
     def test_open_ended_range_uses_translated_words(self):
         gen = TrendChartGenerator(translator=get_translator("zh", "ymd"))

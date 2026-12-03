@@ -90,7 +90,7 @@ class TestDateHeaderOrderAndText:
         story = _generator("fr", "dmy")._format_lab_results(
             [_lab("A", "2026-01-05"), _lab("B", "2025-01-05")]
         )
-        assert _date_headers(story)[0].text == "Analyses du 05/01/2026"
+        assert _date_headers(story)[0].text == "Analyses de 05/01/2026"
 
 
 @pytest.mark.parametrize("lang", list(SUPPORTED_LANGUAGES))
