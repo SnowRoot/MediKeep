@@ -71,10 +71,13 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
         instructions=(
             "Tools for the user's medical records stored in MediKeep. "
             "Use search_records to find records across types, or the list_* "
-            "tools for one record type; get_patient_profile returns the "
-            "patient profile including the patient_id needed by write tools. "
-            "Write tools (add_*) are only present when the server was started "
-            "with MCP_ALLOW_WRITE=true. Dates use ISO format (YYYY-MM-DD)."
+            "tools for one record type. get_patient_profile returns the "
+            "active patient (the one whose records the read tools return) "
+            "and its patient_id, which write tools need; use "
+            "list_accessible_patients to see other patients the user "
+            "manages. Write tools (add_*) are only present when the server "
+            "was started with MCP_ALLOW_WRITE=true. Dates use ISO format "
+            "(YYYY-MM-DD)."
         ),
     )
 
@@ -138,11 +141,34 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
 
     @server.tool()
     def get_patient_profile():
-        """Get the user's own patient profile (demographics, contact details).
+        """Get the user's active patient profile (demographics, contact details).
 
+        Returns the patient the user is currently viewing (their "active"
+        patient), which is the same patient whose records the read tools
+        return — so the patient_id here matches the data. Use
+        list_accessible_patients to see other patients the user manages.
         The returned patient_id is needed as an argument for write tools.
         """
-        return api("get", "patients/me")
+        try:
+            profile = api("get", "patient-management/active/current")
+        except ToolError:
+            # Endpoint unavailable (older MediKeep) — fall back to the
+            # user's own record.
+            profile = None
+        if profile is None:
+            # No active patient is set: fall back to the user's own record.
+            return api("get", "patients/me")
+        return profile
+
+    @server.tool()
+    def list_accessible_patients():
+        """List all patients the user can view (self, family, shared).
+
+        Returns each accessible patient's id, name, relationship and
+        permission level. Use it to find the patient_id to pass to the write
+        tools when the user manages more than one person's records.
+        """
+        return api("get", "patient-management/")
 
     @server.tool()
     def get_dashboard_stats():
@@ -152,14 +178,29 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
 
     @server.tool()
     def get_recent_activity(limit: int = 15):
-        """Get recently recorded medical activity (medication updates, lab
-        results, immunizations, conditions, procedures, treatments, encounters,
-        insurance), newest first.
+        """Get recent medical activity for the user's active patient
+        (medication updates, lab results, immunizations, conditions,
+        procedures, treatments, encounters, insurance, ...), newest first.
 
         Args:
-            limit: Max activities to return (1-100).
+            limit: Max activities to return (1-50).
         """
-        return api("get", "patients/me/recent-activity", limit=limit)
+        # Scope the feed to the active patient — the same patient whose
+        # records the read tools return (see get_patient_profile). The
+        # endpoint's own default would pick the user's highest-ID patient
+        # record, which may belong to a different person.
+        patient_id: Optional[int] = None
+        try:
+            profile = api("get", "patient-management/active/current")
+        except ToolError:
+            profile = None
+        if isinstance(profile, dict):
+            patient_id = profile.get("id")
+        # The endpoint caps limit at 50; clamp instead of erroring.
+        params: dict[str, Any] = {"limit": min(max(limit, 1), 50)}
+        if patient_id is not None:
+            params["patient_id"] = patient_id
+        return api("get", "patients/recent-activity/", **params)
 
     @server.tool()
     def list_medications(
