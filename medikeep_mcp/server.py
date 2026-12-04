@@ -178,14 +178,29 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
 
     @server.tool()
     def get_recent_activity(limit: int = 15):
-        """Get recently recorded medical activity (medication updates, lab
-        results, immunizations, conditions, procedures, treatments, encounters,
-        insurance), newest first.
+        """Get recent medical activity for the user's active patient
+        (medication updates, lab results, immunizations, conditions,
+        procedures, treatments, encounters, insurance, ...), newest first.
 
         Args:
-            limit: Max activities to return (1-100).
+            limit: Max activities to return (1-50).
         """
-        return api("get", "patients/me/recent-activity", limit=limit)
+        # Scope the feed to the active patient — the same patient whose
+        # records the read tools return (see get_patient_profile). The
+        # endpoint's own default would pick the user's highest-ID patient
+        # record, which may belong to a different person.
+        patient_id: Optional[int] = None
+        try:
+            profile = api("get", "patient-management/active/current")
+        except ToolError:
+            profile = None
+        if isinstance(profile, dict):
+            patient_id = profile.get("id")
+        # The endpoint caps limit at 50; clamp instead of erroring.
+        params: dict[str, Any] = {"limit": min(max(limit, 1), 50)}
+        if patient_id is not None:
+            params["patient_id"] = patient_id
+        return api("get", "patients/recent-activity/", **params)
 
     @server.tool()
     def list_medications(

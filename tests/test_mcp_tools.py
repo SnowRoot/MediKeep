@@ -43,6 +43,7 @@ VERIFY_PATH = f"{API_PREFIX}/auth/two-factor/verify"
 PROFILE_PATH = f"{API_PREFIX}/patients/me"
 ACTIVE_PATIENT_PATH = f"{API_PREFIX}/patient-management/active/current"
 PATIENTS_LIST_PATH = f"{API_PREFIX}/patient-management/"
+RECENT_ACTIVITY_PATH = f"{API_PREFIX}/patients/recent-activity/"
 
 READ_TOOL_NAMES = {
     "search_records",
@@ -649,6 +650,68 @@ class TestToolBehavior:
         transport = MockTransport(handle)
         tm = build_tools(make_client(transport))
         assert tm.get_tool("list_accessible_patients").fn() == payload
+
+    def test_get_recent_activity_uses_active_patient(self):
+        feed = [
+            {
+                "id": 1,
+                "model_name": "Medication",
+                "action": "created",
+                "description": "Created Medication: Aspirin",
+                "timestamp": "2026-01-01T00:00:00Z",
+            }
+        ]
+
+        def handle(request: httpx.Request) -> httpx.Response:
+            if request.method == "POST" and request.url.path == LOGIN_PATH:
+                return httpx.Response(200, json={"access_token": fresh_token()})
+            if request.url.path == ACTIVE_PATIENT_PATH:
+                return httpx.Response(200, json={"id": 2})
+            assert request.url.path == RECENT_ACTIVITY_PATH
+            params = request.url.params
+            # Scoped to the active patient, with the limit forwarded.
+            assert params["patient_id"] == "2"
+            assert params["limit"] == "10"
+            return httpx.Response(200, json=feed)
+
+        transport = MockTransport(handle)
+        tm = build_tools(make_client(transport))
+        result = tm.get_tool("get_recent_activity").fn(limit=10)
+        assert result == {"items": feed, "count": 1}
+
+    def test_get_recent_activity_without_active_patient(self):
+        def handle(request: httpx.Request) -> httpx.Response:
+            if request.method == "POST" and request.url.path == LOGIN_PATH:
+                return httpx.Response(200, json={"access_token": fresh_token()})
+            if request.url.path == ACTIVE_PATIENT_PATH:
+                # No active patient set: the feed falls back to the
+                # endpoint's own default patient resolution.
+                return httpx.Response(200, json=None)
+            assert request.url.path == RECENT_ACTIVITY_PATH
+            assert "patient_id" not in request.url.params
+            return httpx.Response(200, json=[])
+
+        transport = MockTransport(handle)
+        tm = build_tools(make_client(transport))
+        assert tm.get_tool("get_recent_activity").fn() == {"items": [], "count": 0}
+
+    def test_get_recent_activity_clamps_limit_to_endpoint_max(self):
+        def handle(request: httpx.Request) -> httpx.Response:
+            if request.method == "POST" and request.url.path == LOGIN_PATH:
+                return httpx.Response(200, json={"access_token": fresh_token()})
+            if request.url.path == ACTIVE_PATIENT_PATH:
+                return httpx.Response(200, json={"id": 2})
+            assert request.url.path == RECENT_ACTIVITY_PATH
+            # The endpoint rejects limit > 50; the tool clamps instead.
+            assert request.url.params["limit"] == "50"
+            return httpx.Response(200, json=[])
+
+        transport = MockTransport(handle)
+        tm = build_tools(make_client(transport))
+        assert tm.get_tool("get_recent_activity").fn(limit=100) == {
+            "items": [],
+            "count": 0,
+        }
 
     def test_add_medication_posts_json_body(self):
         captured: dict[str, Any] = {}

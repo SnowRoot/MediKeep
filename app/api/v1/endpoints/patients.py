@@ -462,6 +462,92 @@ def get_patient_encounters(
     )
 
 
+def _map_activity_log(log: ActivityLog) -> Optional[UserRecentActivity]:
+    """Map one activity log row to the ``UserRecentActivity`` response schema.
+
+    Shared by the ``/me/recent-activity`` and ``/recent-activity/``
+    endpoints. Returns ``None`` for entries that must be excluded from
+    the feed (e.g. user creation/deletion) so callers can filter them.
+    """
+    entity_type = getattr(log, "entity_type", "")
+    action = getattr(log, "action", "unknown")
+    entity_id = getattr(log, "entity_id", None)
+    description = getattr(log, "description", "Activity recorded")
+
+    # Skip user creation/deletion activities
+    if entity_type == "user" or action in ["user_created", "user_deleted"]:
+        return None
+
+    # Map entity types to user-friendly names
+    type_mapping = {
+        "medication": "Medication",
+        "lab_result": "Lab Result",
+        "vitals": "Vital Signs",
+        "condition": "Medical Condition",
+        "allergy": "Allergy",
+        "immunization": "Immunization",
+        "procedure": "Procedure",
+        "treatment": "Treatment",
+        "encounter": "Visit",
+        "emergency_contact": "Emergency Contact",
+        "patient": "Patient Information",
+        "practitioner": "Doctor",
+        "pharmacy": "Pharmacy",
+        "lab_result_file": "Lab Result File",
+    }
+
+    activity_type = type_mapping.get(entity_type, entity_type.title())
+
+    # Clean up description for user display using format "Action Type: Item Name"
+    if description:
+        # Try to extract item name from the original description
+        item_name = None
+
+        if ":" in description:
+            # Extract name after colon and before "for" if present
+            name_part = description.split(":", 1)[1]
+            if " for " in name_part:
+                item_name = name_part.split(" for ")[0].strip()
+            else:
+                item_name = name_part.strip()
+
+        # Create description in format "Action Type: Item Name"
+        if entity_type == "patient" and action == "updated":
+            description = "Updated Patient Information"
+        elif action == "created":
+            if item_name:
+                description = f"Created {activity_type}: {item_name}"
+            else:
+                description = f"Created {activity_type}"
+        elif action == "updated":
+            if item_name:
+                description = f"Updated {activity_type}: {item_name}"
+            else:
+                description = f"Updated {activity_type}"
+        elif action == "deleted":
+            if item_name:
+                description = f"Deleted {activity_type}: {item_name}"
+            else:
+                description = f"Deleted {activity_type}"
+        else:
+            # For other actions, use title case
+            if item_name:
+                description = f"{action.title()} {activity_type}: {item_name}"
+            else:
+                description = f"{action.title()} {activity_type}"
+    else:
+        # Fallback if no description
+        description = f"{action.title()} {activity_type}"
+
+    return UserRecentActivity(
+        id=entity_id or 0,
+        model_name=activity_type,
+        action=action,
+        description=description,
+        timestamp=getattr(log, "timestamp", datetime.utcnow()),
+    )
+
+
 @router.get("/me/recent-activity", response_model=List[UserRecentActivity])
 def get_my_recent_activity(
     request: Request,
@@ -505,7 +591,13 @@ def get_my_recent_activity(
             activity_count=len(activities),
         )
 
-        return activities
+        # Map ORM rows to the response schema; raw ActivityLog objects
+        # are missing `model_name` and would fail validation (500).
+        return [
+            item
+            for item in (_map_activity_log(log) for log in activities)
+            if item is not None
+        ]
 
     except Exception as e:
         # Log failed activity retrieval
@@ -725,88 +817,11 @@ def get_user_recent_activity(
             .all()
         )
 
-        recent_activities = []
-
-        for log in activity_logs:
-            entity_type = getattr(log, "entity_type", "")
-            action = getattr(log, "action", "unknown")
-            entity_id = getattr(log, "entity_id", None)
-            description = getattr(log, "description", "Activity recorded")
-
-            # Skip user creation/deletion activities
-            if entity_type == "user" or action in ["user_created", "user_deleted"]:
-                continue  # Map entity types to user-friendly names
-            type_mapping = {
-                "medication": "Medication",
-                "lab_result": "Lab Result",
-                "vitals": "Vital Signs",
-                "condition": "Medical Condition",
-                "allergy": "Allergy",
-                "immunization": "Immunization",
-                "procedure": "Procedure",
-                "treatment": "Treatment",
-                "encounter": "Visit",
-                "emergency_contact": "Emergency Contact",
-                "patient": "Patient Information",
-                "practitioner": "Doctor",
-                "pharmacy": "Pharmacy",
-                "lab_result_file": "Lab Result File",
-            }
-
-            activity_type = type_mapping.get(entity_type, entity_type.title())
-
-            # Clean up description for user display using format "Action Type: Item Name"
-            if description:
-                # Try to extract item name from the original description
-                item_name = None
-
-                if ":" in description:
-                    # Extract name after colon and before "for" if present
-                    name_part = description.split(":", 1)[1]
-                    if " for " in name_part:
-                        item_name = name_part.split(" for ")[0].strip()
-                    else:
-                        item_name = name_part.strip()
-
-                # Create description in format "Action Type: Item Name"
-                if entity_type == "patient" and action == "updated":
-                    description = "Updated Patient Information"
-                elif action == "created":
-                    if item_name:
-                        description = f"Created {activity_type}: {item_name}"
-                    else:
-                        description = f"Created {activity_type}"
-                elif action == "updated":
-                    if item_name:
-                        description = f"Updated {activity_type}: {item_name}"
-                    else:
-                        description = f"Updated {activity_type}"
-                elif action == "deleted":
-                    if item_name:
-                        description = f"Deleted {activity_type}: {item_name}"
-                    else:
-                        description = f"Deleted {activity_type}"
-                else:
-                    # For other actions, use title case
-                    if item_name:
-                        description = f"{action.title()} {activity_type}: {item_name}"
-                    else:
-                        description = f"{action.title()} {activity_type}"
-            else:
-                # Fallback if no description
-                description = f"{action.title()} {activity_type}"
-
-            recent_activities.append(
-                UserRecentActivity(
-                    id=entity_id or 0,
-                    model_name=activity_type,
-                    action=action,
-                    description=description,
-                    timestamp=getattr(log, "timestamp", datetime.utcnow()),
-                )
-            )
-
-        return recent_activities
+        return [
+            item
+            for item in (_map_activity_log(log) for log in activity_logs)
+            if item is not None
+        ]
 
     except Exception as e:
         log_endpoint_error(

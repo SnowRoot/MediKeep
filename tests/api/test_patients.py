@@ -232,6 +232,48 @@ class TestPatientEndpoints:
             assert "description" in activity
             assert "timestamp" in activity
 
+    def test_my_recent_activity_maps_activity_logs(
+        self,
+        authenticated_client: TestClient,
+        db_session: Session,
+        test_user: User,
+        test_patient: Patient,
+    ):
+        """GET /me/recent-activity returns mapped items, not raw ORM rows.
+
+        Regression test: this endpoint used to return raw ActivityLog
+        ORM objects, which failed response-model validation (missing
+        model_name) with a 500 whenever the user had any activity.
+        """
+        from app.crud.activity_log import activity_log as activity_log_crud
+        from app.models.activity_log import ActionType, EntityType
+
+        activity_log_crud.log_activity(
+            db_session,
+            action=ActionType.CREATED,
+            entity_type=EntityType.MEDICATION,
+            description="Created Medication: Aspirin",
+            user_id=test_user.id,
+            patient_id=test_patient.id,
+            entity_id=42,
+        )
+
+        response = authenticated_client.get("/api/v1/patients/me/recent-activity")
+        assert response.status_code == 200, response.text
+        items = response.json()
+        assert len(items) >= 1
+        item = items[0]
+        assert set(item) == {
+            "id",
+            "model_name",
+            "action",
+            "description",
+            "timestamp",
+        }
+        assert item["model_name"] == "Medication"
+        assert item["action"] == "created"
+        assert "Aspirin" in item["description"]
+
     def test_patient_data_privacy(self, client: TestClient, db_session: Session):
         """Test that users can only access their own patient data."""
         # Create two users with patient records

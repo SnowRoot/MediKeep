@@ -35,7 +35,7 @@ endpoints as LLM tools — no changes to the MediKeep app itself.
 | `get_patient_profile` | The user's **active** patient profile (the one whose records the read tools return); includes the `patient_id` needed by write tools |
 | `list_accessible_patients` | All patients the user can view (self, family, shared), with id and permission level |
 | `get_dashboard_stats` | Summary counts (medications, conditions, upcoming appointments, ...) |
-| `get_recent_activity` | Recent recorded activity, newest first |
+| `get_recent_activity` | Recent medical activity for the user's active patient, newest first (max 50) |
 | `list_medications` / `get_medication` | Medications, filterable by name/status |
 | `list_conditions` | Diagnosed conditions, filterable by status |
 | `list_allergies` | Allergies, filterable by allergen/severity/status |
