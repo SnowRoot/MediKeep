@@ -44,6 +44,13 @@ export const splitOffset = (
   return { amount: minutes, unit: 'minutes' };
 };
 
+/** English singulars for the defaultValue fallback (translations use plural keys). */
+export const UNIT_SINGULAR: Record<OffsetUnit, string> = {
+  minutes: 'minute',
+  hours: 'hour',
+  days: 'day',
+};
+
 export interface OffsetLabel {
   key: string;
   options: { count?: number; defaultValue: string };
@@ -58,7 +65,7 @@ export const describeReminderOffset = (minutes: number): OffsetLabel => {
     };
   }
   const { amount, unit } = splitOffset(minutes);
-  const unitWord = amount === 1 ? unit.slice(0, -1) : unit;
+  const unitWord = amount === 1 ? UNIT_SINGULAR[unit] : unit;
   return {
     key: `medical:visits.reminders.offsets.${unit}Before`,
     options: { count: amount, defaultValue: `${amount} ${unitWord} before` },

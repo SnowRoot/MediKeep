@@ -105,13 +105,13 @@ const ConditionViewModal = ({
 
     let duration;
     if (diffDays < 30) {
-      duration = `${diffDays} day${diffDays === 1 ? '' : 's'}`;
+      duration = `${diffDays} ${t('common:time.day', { count: diffDays })}`;
     } else if (diffDays < 365) {
       const months = Math.floor(diffDays / 30);
-      duration = `${months} month${months === 1 ? '' : 's'}`;
+      duration = `${months} ${t('common:time.month', { count: months })}`;
     } else {
       const years = Math.floor(diffDays / 365);
-      duration = `${years} year${years === 1 ? '' : 's'}`;
+      duration = `${years} ${t('common:time.year', { count: years })}`;
     }
 
     if (endDate || status === 'resolved' || status === 'inactive') {

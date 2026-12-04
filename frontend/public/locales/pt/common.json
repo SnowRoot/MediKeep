@@ -546,7 +546,9 @@
     "viewDetails": "Ver Detalhes",
     "viewPharmacyDetails": "Ver detalhes da farmácia",
     "visitWebsite": "Visitar Site ↗",
-    "yes": "Sim"
+    "yes": "Sim",
+    "tableWithRows_one": "{{name}} com {{count}} linha",
+    "tableWithRows_other": "{{name}} com {{count}} linhas"
   },
   "labResults": {
     "emptyLabResultMessage": "Você criou um resultado de laboratório mas não adicionou nenhum componente de teste. Gostaria de excluir este resultado de laboratório?",
@@ -1057,8 +1059,10 @@
       "result": "Resultado: {{value}}"
     },
     "tagResultCount_other": "{{count}} resultados de tag",
+    "tagResultCount_one": "{{count}} resultado de tag",
     "tagSearchFailed": "Pesquisa de tag falhou. Por favor, tente novamente.",
     "textResultCount_other": "{{count}} resultados de texto",
+    "textResultCount_one": "{{count}} resultado de texto",
     "title": "Resultados da Pesquisa",
     "types": {
       "encounters": "Consultas",
@@ -1252,17 +1256,18 @@
     "title": "Gerenciamento de Tags"
   },
   "time": {
-    "day": "dia",
-    "days": "dias",
+    "day_one": "dia",
+    "day_other": "dias",
     "ended": "terminado",
-    "month": "mês",
-    "months": "meses",
+    "month_one": "mês",
+    "month_other": "meses",
     "ongoing": "em andamento",
-    "year": "ano",
-    "years": "anos"
+    "year_one": "ano",
+    "year_other": "anos"
   },
   "trash": {
-    "fileCount_one": "{{count}} arquivo"
+    "fileCount_one": "{{count}} arquivo",
+    "fileCount_other": "{{count}} arquivos"
   },
   "treatments": {
     "addFirstTreatment": "Adicione Seu Primeiro Tratamento",

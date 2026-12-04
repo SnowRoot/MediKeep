@@ -61,7 +61,7 @@
     "passwordLabel": "Hasło",
     "sessionStorage": "Używanie magazynu sesji dla tokenu",
     "title": "Połączenie Paperless-ngx",
-    "urlHelp": "Adres URL Twojej instancji Paperless-ngx (np. https://paperless.example.com)",
+    "urlHelp": "Adres URL twojej instancji Paperless-ngx (np. https://paperless.example.com)",
     "urlLabel": "Adres URL serwera",
     "usernameHelp": "Twoja nazwa użytkownika paperless-ngx.",
     "usernameLabel": "Nazwa użytkownika",
@@ -85,7 +85,7 @@
     "apiTokenPlaceholder": "Wprowadź swój token API Papra",
     "connectionFailed": "Połączenie nieudane",
     "connectionSuccess": "Połączenie udane",
-    "description": "Połącz się z Twoją instancją Papra do zarządzania dokumentami",
+    "description": "Połącz się z twoją instancją Papra do zarządzania dokumentami",
     "organization": "Organizacja",
     "organizationPlaceholder": "Wybierz organizację",
     "urlPlaceholder": "https://twoja-instancja-papra.com"
@@ -193,7 +193,7 @@
     },
     "sessions": {
       "button": "Wyloguj inne urządzenia",
-      "confirmBody": "Wszystkie inne przeglądarki i urządzenia zalogowane na Twoje konto zostaną wylogowane, a zapamiętane przeglądarki ponownie poproszą o kod. Tutaj pozostaniesz zalogowany.",
+      "confirmBody": "Wszystkie inne przeglądarki i urządzenia zalogowane na twoje konto zostaną wylogowane, a zapamiętane przeglądarki ponownie poproszą o kod. Tutaj pozostaniesz zalogowany.",
       "confirmTitle": "Wylogować inne urządzenia?",
       "description": "Wyloguj się z MediKeep wszędzie poza tą przeglądarką.",
       "title": "Inne urządzenia"
@@ -261,7 +261,7 @@
       "lowCodes_other": "Pozostało tylko {{count}} kodów zapasowych. Wygeneruj nowe, aby nie stracić dostępu.",
       "regenerate": "Nowe kody zapasowe",
       "regenerateModal": {
-        "description": "Obecne kody zapasowe przestaną działać, a Ty otrzymasz nowy zestaw.",
+        "description": "Obecne kody zapasowe przestaną działać, a ty otrzymasz nowy zestaw.",
         "title": "Wygeneruj nowe kody zapasowe"
       },
       "retry": "Ponów",
@@ -283,7 +283,7 @@
   "settings": {
     "releaseNotes": {
       "noChanges": "Brak zmian wymienionych dla tego wydania",
-      "whatsNewSubtitle": "Oto co się zmieniło od Twojej ostatniej aktualizacji"
+      "whatsNewSubtitle": "Oto co się zmieniło od twojej ostatniej aktualizacji"
     }
   },
   "sponsor": {
@@ -297,13 +297,15 @@
     "filesCount": "{{count}} plików",
     "filesCount_one": "{{count}} plik",
     "filesCount_other": "{{count}} plików",
+    "filesCount_few": "{{count}} pliki",
+    "filesCount_many": "{{count}} plików",
     "localDescription": "Pliki są przechowywane bezpośrednio na tym serwerze. Dobre dla prostych konfiguracji bez zewnętrznych usług.",
     "localStorage": "Magazyn lokalny",
     "noUsageData": "Brak dostępnych danych o wykorzystaniu magazynu",
     "paperless": "Paperless-ngx",
-    "paperlessDescription": "Pliki są przesyłane na Twój serwer Paperless-ngx. Zapewnia OCR, tagowanie i zaawansowane zarządzanie dokumentami.",
+    "paperlessDescription": "Pliki są przesyłane na twój serwer Paperless-ngx. Zapewnia OCR, tagowanie i zaawansowane zarządzanie dokumentami.",
     "papra": "Papra",
-    "papraDescription": "Pliki są przechowywane w Twojej instancji Papra. Zapewnia zorganizowane zarządzanie dokumentami z organizacjami.",
+    "papraDescription": "Pliki są przechowywane w twojej instancji Papra. Zapewnia zorganizowane zarządzanie dokumentami z organizacjami.",
     "title": "Preferencje magazynu",
     "usageLabel": "Wykorzystanie magazynu"
   },

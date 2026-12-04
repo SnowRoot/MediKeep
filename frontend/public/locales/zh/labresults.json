@@ -127,6 +127,7 @@
     "noComponentsDescription": "一旦将检验结果添加到此检验结果中，它们将在此处显示。",
     "referenceLabel": "参考值：",
     "resultsGrouped": "此组中还有 {{count}} 个结果",
+    "resultsGrouped_one": "此组中还有 {{count}} 个结果",
     "resultsGrouped_other": "此组中还有 {{count}} 个结果",
     "trendAvailable": "趋势数据可用"
   },

@@ -546,7 +546,9 @@
     "viewDetails": "Details bekijken",
     "viewPharmacyDetails": "Apotheekgegevens bekijken",
     "visitWebsite": "Website bezoeken ↗",
-    "yes": "Ja"
+    "yes": "Ja",
+    "tableWithRows_one": "{{name}} met {{count}} rij",
+    "tableWithRows_other": "{{name}} met {{count}} rijen"
   },
   "labResults": {
     "emptyLabResultMessage": "U heeft een labresultaat aangemaakt maar geen testcomponenten toegevoegd. Wilt u dit labresultaat verwijderen?",
@@ -1057,8 +1059,10 @@
       "result": "Resultaat: {{value}}"
     },
     "tagResultCount_other": "{{count}} tagresultaten",
+    "tagResultCount_one": "{{count}} tagresultaat",
     "tagSearchFailed": "Tagzoekopdracht mislukt. Probeer het opnieuw.",
     "textResultCount_other": "{{count}} tekstresultaten",
+    "textResultCount_one": "{{count}} tekstresultaat",
     "title": "Zoekresultaten",
     "types": {
       "encounters": "Consulten",
@@ -1252,17 +1256,18 @@
     "title": "Tagbeheer"
   },
   "time": {
-    "day": "dag",
-    "days": "dagen",
+    "day_one": "dag",
+    "day_other": "dagen",
     "ended": "beëindigd",
-    "month": "maand",
-    "months": "maanden",
+    "month_one": "maand",
+    "month_other": "maanden",
     "ongoing": "doorlopend",
-    "year": "jaar",
-    "years": "jaar"
+    "year_one": "jaar",
+    "year_other": "jaar"
   },
   "trash": {
-    "fileCount_one": "{{count}} bestand"
+    "fileCount_one": "{{count}} bestand",
+    "fileCount_other": "{{count}} bestanden"
   },
   "treatments": {
     "addFirstTreatment": "Voeg uw eerste behandeling toe",

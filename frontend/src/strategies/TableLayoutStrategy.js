@@ -3,6 +3,7 @@ import { RESPONSIVE_VALUES, getDeviceType } from '../config/responsive.config';
 import { getColumnKey } from '../utils/columnHelpers';
 import logger from '../services/logger';
 import { env } from '../config/env';
+import i18n from '../i18n/config';
 
 /**
  * TableLayoutStrategy
@@ -803,7 +804,10 @@ export class TableLayoutStrategy extends LayoutStrategy {
     const medicalConfig = this.tableConfig.medicalDataTypes[dataType];
     const displayName = medicalConfig?.displayName || 'Data Table';
 
-    return `${displayName} with ${rowCount} ${rowCount === 1 ? 'row' : 'rows'}`;
+    return i18n.t('common:labels.tableWithRows', '{{name}} with {{count}} rows', {
+      name: displayName,
+      count: rowCount,
+    });
   }
 
   /**

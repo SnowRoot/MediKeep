@@ -205,7 +205,6 @@
     "event": "Ereignis",
     "exportCsv": "CSV exportieren",
     "facility": "Einrichtung",
-    "filesThatHaveExceededTheRetentionPeriodWillBeRemovedCurrentlyThereVerbStrongcountFilesstrongInTheTrashTotallingStrongsizestrong": "Dateien, die die Aufbewahrungsfrist überschritten haben, werden entfernt. Derzeit {{verb}} sich <strong>{{count}} {{files}}</strong> im Papierkorb mit insgesamt <strong>{{size}}</strong>.",
     "firstName": "Vorname",
     "generatedOn": "Erstellt am: {{date}}",
     "groupNumber": "Gruppennummer",

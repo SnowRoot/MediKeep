@@ -128,6 +128,7 @@
     "noComponentsDescription": "Test results will appear here once they are added to this lab result.",
     "referenceLabel": "Reference:",
     "resultsGrouped": "{{count}} more result in this group",
+    "resultsGrouped_one": "{{count}} more result in this group",
     "resultsGrouped_other": "{{count}} more results in this group",
     "trendAvailable": "Trend data available"
   },

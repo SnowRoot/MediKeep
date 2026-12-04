@@ -128,6 +128,7 @@
     "noComponentsDescription": "Les composants d'analyse apparaîtront ici une fois qu'ils seront ajoutés à ce résultat d'analyse.",
     "referenceLabel": "Référence :",
     "resultsGrouped": "{{count}} résultat en plus dans ce groupe",
+    "resultsGrouped_one": "{{count}} résultat en plus dans ce groupe",
     "resultsGrouped_other": "{{count}} résultats en plus dans ce groupe",
     "trendAvailable": "Données de tendances disponibles"
   },

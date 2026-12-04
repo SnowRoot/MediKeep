@@ -541,7 +541,8 @@
     "medicationsAvailableToLink": "มียา {{count}} รายการที่สามารถเชื่อมโยงได้",
     "expectedFrequency": "ความถี่ที่คาดหวัง",
     "labResultsAvailableToLink_other": "มีผลแลป {{count}} รายการที่เชื่อมโยงได้",
-    "noDate": "ไม่มีวันที่"
+    "noDate": "ไม่มีวันที่",
+    "tableWithRows_other": "{{name}} พร้อม {{count}} แถว"
   },
   "labResults": {
     "emptyLabResultMessage": "คุณสร้างผลแลปแต่ไม่ได้เพิ่มส่วนประกอบการตรวจ คุณต้องการลบผลแลปนี้หรือไม่?",
@@ -1052,8 +1053,10 @@
       "result": "ผลลัพธ์: {{value}}"
     },
     "tagResultCount_other": "ผลลัพธ์แท็ก {{count}} รายการ",
+    "tagResultCount_one": "ผลลัพธ์แท็ก {{count}} รายการ",
     "tagSearchFailed": "ค้นหาแท็กไม่สำเร็จ กรุณาลองอีกครั้ง",
     "textResultCount_other": "ผลลัพธ์ข้อความ {{count}} รายการ",
+    "textResultCount_one": "ผลลัพธ์ข้อความ {{count}} รายการ",
     "title": "ผลการค้นหา",
     "types": {
       "encounters": "การพบแพทย์",
@@ -1247,17 +1250,15 @@
     "title": "การจัดการแท็ก"
   },
   "time": {
-    "day": "วัน",
-    "days": "วัน",
+    "day_other": "วัน",
     "ended": "สิ้นสุด",
-    "month": "เดือน",
-    "months": "เดือน",
+    "month_other": "เดือน",
     "ongoing": "กำลังดำเนิน",
-    "year": "ปี",
-    "years": "ปี"
+    "year_other": "ปี"
   },
   "trash": {
-    "fileCount_one": "{{count}} ไฟล์"
+    "fileCount_one": "{{count}} ไฟล์",
+    "fileCount_other": "{{count}} ไฟล์"
   },
   "treatments": {
     "addFirstTreatment": "เพิ่มการรักษาแรกของคุณ",

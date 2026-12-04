@@ -205,7 +205,6 @@
     "event": "Συμβάν",
     "exportCsv": "Εξαγωγή CSV",
     "facility": "Εγκατάσταση",
-    "filesThatHaveExceededTheRetentionPeriodWillBeRemovedCurrentlyThereVerbStrongcountFilesstrongInTheTrashTotallingStrongsizestrong": "Τα αρχεία που έχουν υπερβεί την περίοδο διατήρησης θα αφαιρεθούν. Αυτή τη στιγμή {{verb}} <strong>{{count}} {{files}}</strong> στα διαγραμμένα, συνολικού μεγέθους <strong>{{size}}</strong>.",
     "firstName": "Όνομα",
     "generatedOn": "Δημιουργήθηκε στις: {{date}}",
     "groupNumber": "Αριθμός Ομάδας",

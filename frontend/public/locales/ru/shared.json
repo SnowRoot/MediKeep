@@ -206,7 +206,6 @@
     "event": "Событие",
     "exportCsv": "Экспорт CSV",
     "facility": "Учреждение",
-    "filesThatHaveExceededTheRetentionPeriodWillBeRemovedCurrentlyThereVerbStrongcountFilesstrongInTheTrashTotallingStrongsizestrong": "Файлы, превысившие срок хранения, будут удалены. Сейчас в корзине {{verb}} <strong>{{count}} {{files}}</strong> общим размером <strong>{{size}}</strong>.",
     "firstName": "Имя",
     "generatedOn": "Создано: {{date}}",
     "groupNumber": "Номер группы",

@@ -1,12 +1,16 @@
 {
   "alert": {
-    "errorCount": "{{count}} Błąd",
-    "errorCount_one": "{{count}} Błąd",
-    "errorCount_other": "{{count}} Błędów",
+    "errorCount": "{{count}} błąd",
+    "errorCount_one": "{{count}} błąd",
+    "errorCount_other": "{{count}} błędów",
+    "errorCount_few": "{{count}} błędy",
+    "errorCount_many": "{{count}} błędów",
     "formError": "Błąd formularza",
     "highPriority": "{{count}} wysokiej ważności",
     "highPriority_one": "{{count}} wysokiej ważności",
     "highPriority_other": "{{count}} wysokiej ważności",
+    "highPriority_few": "{{count}} wysokiej ważności",
+    "highPriority_many": "{{count}} wysokiej ważności",
     "suggestions": "Sugestie:"
   },
   "boundary": {

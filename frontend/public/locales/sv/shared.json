@@ -205,7 +205,6 @@
     "event": "Händelse",
     "exportCsv": "Exportera CSV",
     "facility": "Vårdinrättning",
-    "filesThatHaveExceededTheRetentionPeriodWillBeRemovedCurrentlyThereVerbStrongcountFilesstrongInTheTrashTotallingStrongsizestrong": "Filer som har överskridit lagringstiden kommer att tas bort. För närvarande {{verb}} det <strong>{{count}} {{files}}</strong> i papperskorgen med en total storlek på <strong>{{size}}</strong>.",
     "firstName": "Förnamn",
     "generatedOn": "Genererad den: {{date}}",
     "groupNumber": "Gruppnummer",

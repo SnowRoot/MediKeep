@@ -546,7 +546,9 @@
     "viewDetails": "Details anzeigen",
     "viewPharmacyDetails": "Apothekendetails anzeigen",
     "visitWebsite": "Website besuchen ↗",
-    "yes": "Ja"
+    "yes": "Ja",
+    "tableWithRows_one": "{{name}} mit {{count}} Zeile",
+    "tableWithRows_other": "{{name}} mit {{count}} Zeilen"
   },
   "labResults": {
     "emptyLabResultMessage": "Sie haben ein Laborergebnis erstellt, aber keine Testkomponenten hinzugefügt. Möchten Sie dieses Laborergebnis löschen?",
@@ -1057,8 +1059,10 @@
       "result": "Ergebnis: {{value}}"
     },
     "tagResultCount_other": "{{count}} Tag-Ergebnisse",
+    "tagResultCount_one": "{{count}} Tag-Ergebnis",
     "tagSearchFailed": "Tag-Suche fehlgeschlagen. Bitte versuchen Sie es erneut.",
     "textResultCount_other": "{{count}} Textergebnisse",
+    "textResultCount_one": "{{count}} Textergebnis",
     "title": "Suchergebnisse",
     "types": {
       "encounters": "Termine",
@@ -1252,17 +1256,18 @@
     "title": "Tag-Verwaltung"
   },
   "time": {
-    "day": "Tag",
-    "days": "Tage",
+    "day_one": "Tag",
+    "day_other": "Tage",
     "ended": "beendet",
-    "month": "Monat",
-    "months": "Monate",
+    "month_one": "Monat",
+    "month_other": "Monate",
     "ongoing": "laufend",
-    "year": "Jahr",
-    "years": "Jahre"
+    "year_one": "Jahr",
+    "year_other": "Jahre"
   },
   "trash": {
-    "fileCount_one": "{{count}} Datei"
+    "fileCount_one": "{{count}} Datei",
+    "fileCount_other": "{{count}} Dateien"
   },
   "treatments": {
     "addFirstTreatment": "Erste Behandlung hinzufügen",

@@ -205,7 +205,6 @@
     "event": "Evento",
     "exportCsv": "Exportar CSV",
     "facility": "Centro médico",
-    "filesThatHaveExceededTheRetentionPeriodWillBeRemovedCurrentlyThereVerbStrongcountFilesstrongInTheTrashTotallingStrongsizestrong": "Los archivos que hayan superado el período de retención serán eliminados. Actualmente {{verb}} <strong>{{count}} {{files}}</strong> en la papelera con un total de <strong>{{size}}</strong>.",
     "firstName": "Nombre",
     "generatedOn": "Generado el: {{date}}",
     "groupNumber": "Número de grupo",

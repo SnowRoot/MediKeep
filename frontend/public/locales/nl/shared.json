@@ -205,7 +205,6 @@
     "event": "Gebeurtenis",
     "exportCsv": "CSV exporteren",
     "facility": "Instelling",
-    "filesThatHaveExceededTheRetentionPeriodWillBeRemovedCurrentlyThereVerbStrongcountFilesstrongInTheTrashTotallingStrongsizestrong": "Bestanden die de bewaartermijn hebben overschreden worden verwijderd. Momenteel {{verb}} er <strong>{{count}} {{files}}</strong> in de prullenbak met een totaal van <strong>{{size}}</strong>.",
     "firstName": "Voornaam",
     "generatedOn": "Gegenereerd op: {{date}}",
     "groupNumber": "Groepsnummer",
