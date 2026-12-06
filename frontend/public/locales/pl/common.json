@@ -240,7 +240,7 @@
     },
     "pageTitle": "Historia chorób w rodzinie",
     "sharedConditionCountAcrossMembers": "{{conditionCount}} schorzenie(-ń) wśród {{memberCount}} udostępnionego(-ych) członka(-ów) rodziny",
-    "sharedMemberCount": "{{filteredCount}} z {{totalCount}} członka(-ów) rodziny udostępniono Tobie",
+    "sharedMemberCount": "{{filteredCount}} z {{totalCount}} członka(-ów) rodziny udostępniono tobie",
     "sharedMembersCannotBeSelected": "Udostępniani członkowie rodziny nie mogą być wybrani do dodatkowego udostępniania.",
     "sharedTableName": "Historia rodzinna udostępniona",
     "sharingMode": "Tryb udostępniania",
@@ -520,6 +520,8 @@
     "expectedFrequency": "Oczekiwana częstotliwość",
     "labResultsAvailableToLink_one": "Wyniki laboratoryjne dostępne do połączenia: {{count}}",
     "labResultsAvailableToLink_other": "Wyniki laboratoryjne dostępne do połączenia: {{count}}",
+    "labResultsAvailableToLink_few": "Wyniki laboratoryjne dostępne do połączenia: {{count}}",
+    "labResultsAvailableToLink_many": "Wyniki laboratoryjne dostępne do połączenia: {{count}}",
     "loading": "Ładowanie...",
     "opensInNewTab": "(otwiera się w nowej karcie)",
     "verifyingAuthentication": "Weryfikowanie uwierzytelnienia...",
@@ -543,10 +545,16 @@
     "ratingStars": "{{count}}/5 gwiazdek",
     "ratingStars_one": "{{count}}/5 gwiazdki",
     "ratingStars_other": "{{count}}/5 gwiazdek",
+    "ratingStars_few": "{{count}}/5 gwiazdki",
+    "ratingStars_many": "{{count}}/5 gwiazdek",
     "viewDetails": "Zobacz szczegóły",
     "viewPharmacyDetails": "Zobacz szczegóły apteki",
     "visitWebsite": "Odwiedź stronę ↗",
-    "yes": "Tak"
+    "yes": "Tak",
+    "tableWithRows_one": "{{name}} z {{count}} wierszem",
+    "tableWithRows_few": "{{name}} z {{count}} wierszami",
+    "tableWithRows_many": "{{name}} z {{count}} wierszami",
+    "tableWithRows_other": "{{name}} z {{count}} wierszami"
   },
   "labResults": {
     "emptyLabResultMessage": "Utworzono wynik badania, ale nie dodano żadnych składników testu. Czy chcesz usunąć ten wynik badania?",
@@ -560,6 +568,8 @@
     "unsavedDataInstructions": "Kliknij \"Dodaj składniki\" w zakładce Podgląd, aby zapisać przeanalizowane dane przed zamknięciem.",
     "unsavedDataMessage_one": "Masz {{count}} przeanalizowany składnik testu, który nie został jeszcze dodany. Jeśli zamkniesz teraz, utracisz te przeanalizowane dane.",
     "unsavedDataMessage_other": "Masz {{count}} przeanalizowanych składników testów, które nie zostały jeszcze dodane. Jeśli zamkniesz teraz, utracisz te przeanalizowane dane.",
+    "unsavedDataMessage_few": "Masz {{count}} przeanalizowane składniki testu, które nie zostały jeszcze dodane. Jeśli zamkniesz teraz, utracisz te przeanalizowane dane.",
+    "unsavedDataMessage_many": "Masz {{count}} przeanalizowanych składników testów, które nie zostały jeszcze dodane. Jeśli zamkniesz teraz, utracisz te przeanalizowane dane.",
     "unsavedDataWarning": "Niezapisane przeanalizowane dane"
   },
   "medications": {
@@ -709,8 +719,8 @@
         "placeholder": "Wybierz lekarza (opcjonalnie)"
       },
       "relationship": {
-        "description": "Jaki jest stosunek tej osoby do Ciebie?",
-        "label": "Relacja z Tobą",
+        "description": "Jaki jest stosunek tej osoby do ciebie?",
+        "label": "Relacja z tobą",
         "options": {
           "brother": "Brat",
           "child": "Dziecko",
@@ -859,9 +869,13 @@
       "totalCount": "{{count}} praktyk łącznie",
       "totalCount_one": "{{count}} praktyka łącznie",
       "totalCount_other": "{{count}} praktyk łącznie",
+      "totalCount_few": "{{count}} praktyki łącznie",
+      "totalCount_many": "{{count}} praktyk łącznie",
       "unusedCount": "{{count}} nieużywanych",
       "unusedCount_one": "{{count}} nieużywana",
-      "unusedCount_other": "{{count}} nieużywanych"
+      "unusedCount_other": "{{count}} nieużywanych",
+      "unusedCount_few": "{{count}} nieużywane",
+      "unusedCount_many": "{{count}} nieużywanych"
     },
     "tabs": {
       "practices": "Praktyki"
@@ -975,6 +989,8 @@
     "activeFilterCount": "{{count}} aktywnych filtrów",
     "activeFilterCount_one": "{{count}} aktywny filtr",
     "activeFilterCount_other": "{{count}} aktywnych filtrów",
+    "activeFilterCount_few": "{{count}} aktywne filtry",
+    "activeFilterCount_many": "{{count}} aktywnych filtrów",
     "activeFilters": "Aktywne filtry",
     "addMoreTags": "Dodaj więcej tagów",
     "advancedFilters": "Filtry zaawansowane",
@@ -1041,9 +1057,13 @@
     "resultCount": "{{count}} wyników",
     "resultCount_one": "{{count}} wynik",
     "resultCount_other": "{{count}} wyników",
+    "resultCount_few": "{{count}} wyniki",
+    "resultCount_many": "{{count}} wyników",
     "resultsFound": "Znaleziono {{count}} wyników",
-    "resultsFound_one": "Znaleziono {{count}} wyników",
+    "resultsFound_one": "Znaleziono {{count}} wynik",
     "resultsFound_other": "Znaleziono {{count}} wyników",
+    "resultsFound_few": "Znaleziono {{count}} wyniki",
+    "resultsFound_many": "Znaleziono {{count}} wyników",
     "searchFailed": "Wyszukiwanie nieudane. Spróbuj ponownie.",
     "searching": "Wyszukiwanie...",
     "seeAll": "Zobacz wszystkie",
@@ -1057,8 +1077,14 @@
       "result": "Wynik: {{value}}"
     },
     "tagResultCount_other": "{{count}} wyników tagów",
+    "tagResultCount_one": "{{count}} wynik tagu",
+    "tagResultCount_few": "{{count}} wyniki tagów",
+    "tagResultCount_many": "{{count}} wyników tagów",
     "tagSearchFailed": "Wyszukiwanie tagów nieudane. Spróbuj ponownie.",
     "textResultCount_other": "{{count}} wyników tekstowych",
+    "textResultCount_one": "{{count}} wynik tekstowy",
+    "textResultCount_few": "{{count}} wyniki tekstowe",
+    "textResultCount_many": "{{count}} wyników tekstowych",
     "title": "Wyniki wyszukiwania",
     "types": {
       "encounters": "Wizyty",
@@ -1200,6 +1226,8 @@
       "description": "Spowoduje to usunięcie tagu ze wszystkich {{count}} rekordów. Tej akcji nie można cofnąć.",
       "description_one": "Spowoduje to usunięcie tagu z {{count}} rekordu. Tej akcji nie można cofnąć.",
       "description_other": "Spowoduje to usunięcie tagu ze wszystkich {{count}} rekordów. Tej akcji nie można cofnąć.",
+      "description_few": "Spowoduje to usunięcie tagu z {{count}} rekordów. Tej akcji nie można cofnąć.",
+      "description_many": "Spowoduje to usunięcie tagu ze wszystkich {{count}} rekordów. Tej akcji nie można cofnąć.",
       "message": "Czy na pewno chcesz usunąć tag \"{{tag}}\"?"
     },
     "editModal": {
@@ -1207,6 +1235,8 @@
       "description": "Spowoduje to zmianę nazwy tagu we wszystkich {{count}} rekordach.",
       "description_one": "Spowoduje to zmianę nazwy tagu w {{count}} rekordzie.",
       "description_other": "Spowoduje to zmianę nazwy tagu we wszystkich {{count}} rekordach.",
+      "description_few": "Spowoduje to zmianę nazwy tagu w {{count}} rekordach.",
+      "description_many": "Spowoduje to zmianę nazwy tagu we wszystkich {{count}} rekordach.",
       "placeholder": "Wprowadź nową nazwę tagu...",
       "submit": "Zapisz",
       "title": "Edytuj tag"
@@ -1232,6 +1262,8 @@
       "description": "Spowoduje to zastąpienie \"{{oldTag}}\" przez \"{{newTag}}\" we wszystkich {{count}} rekordach.",
       "description_one": "Spowoduje to zastąpienie \"{{oldTag}}\" przez \"{{newTag}}\" w {{count}} rekordzie.",
       "description_other": "Spowoduje to zastąpienie \"{{oldTag}}\" przez \"{{newTag}}\" we wszystkich {{count}} rekordach.",
+      "description_few": "Spowoduje to zastąpienie \"{{oldTag}}\" przez \"{{newTag}}\" w {{count}} rekordach.",
+      "description_many": "Spowoduje to zastąpienie \"{{oldTag}}\" przez \"{{newTag}}\" we wszystkich {{count}} rekordach.",
       "label": "Zastąp przez",
       "placeholder": "Wprowadź nazwę zastępczego tagu...",
       "submit": "Zastąp tag",
@@ -1252,17 +1284,26 @@
     "title": "Zarządzanie tagami"
   },
   "time": {
-    "day": "dzień",
-    "days": "dni",
+    "day_one": "dzień",
+    "day_few": "dni",
+    "day_many": "dni",
+    "day_other": "dni",
     "ended": "zakończone",
-    "month": "miesiąc",
-    "months": "miesiące",
+    "month_one": "miesiąc",
+    "month_few": "miesiące",
+    "month_many": "miesięcy",
+    "month_other": "miesięcy",
     "ongoing": "trwające",
-    "year": "rok",
-    "years": "lata"
+    "year_one": "rok",
+    "year_few": "lata",
+    "year_many": "lat",
+    "year_other": "lat"
   },
   "trash": {
-    "fileCount_one": "{{count}} plik"
+    "fileCount_one": "{{count}} plik",
+    "fileCount_few": "{{count}} pliki",
+    "fileCount_many": "{{count}} plików",
+    "fileCount_other": "{{count}} plików"
   },
   "treatments": {
     "addFirstTreatment": "Dodaj swoje pierwsze leczenie",

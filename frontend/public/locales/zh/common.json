@@ -545,7 +545,8 @@
     "viewDetails": "查看详情",
     "viewPharmacyDetails": "查看药房详情",
     "visitWebsite": "访问网站 ↗",
-    "yes": "是"
+    "yes": "是",
+    "tableWithRows_other": "{{name}}，共 {{count}} 行"
   },
   "labResults": {
     "emptyLabResultMessage": "您创建了化验结果但未添加任何检测项目。是否要删除此化验结果？",
@@ -1056,8 +1057,10 @@
       "result": "结果：{{value}}"
     },
     "tagResultCount_other": "{{count}}个标签结果",
+    "tagResultCount_one": "{{count}}个标签结果",
     "tagSearchFailed": "标签搜索失败。请重试。",
     "textResultCount_other": "{{count}}个文本结果",
+    "textResultCount_one": "{{count}}个文本结果",
     "title": "搜索结果",
     "types": {
       "encounters": "就诊",
@@ -1251,17 +1254,15 @@
     "title": "标签管理"
   },
   "time": {
-    "day": "天",
-    "days": "天",
+    "day_other": "天",
     "ended": "已结束",
-    "month": "月",
-    "months": "月",
+    "month_other": "月",
     "ongoing": "进行中",
-    "year": "年",
-    "years": "年"
+    "year_other": "年"
   },
   "trash": {
-    "fileCount_one": "{{count}}个文件"
+    "fileCount_one": "{{count}}个文件",
+    "fileCount_other": "{{count}}个文件"
   },
   "treatments": {
     "addFirstTreatment": "添加您的第一个治疗",

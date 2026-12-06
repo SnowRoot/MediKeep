@@ -127,6 +127,7 @@
     "noComponentsDescription": "Testresultat visas här när de läggs till i detta laboratorieresultat.",
     "referenceLabel": "Referens:",
     "resultsGrouped": "{{count}} fler resultat i denna grupp",
+    "resultsGrouped_one": "{{count}} fler resultat i denna grupp",
     "resultsGrouped_other": "{{count}} fler resultat i denna grupp",
     "trendAvailable": "Trenddata tillgänglig"
   },

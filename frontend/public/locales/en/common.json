@@ -546,7 +546,9 @@
     "viewDetails": "View Details",
     "viewPharmacyDetails": "View pharmacy details",
     "visitWebsite": "Visit Website ↗",
-    "yes": "Yes"
+    "yes": "Yes",
+    "tableWithRows_one": "{{name}} with {{count}} row",
+    "tableWithRows_other": "{{name}} with {{count}} rows"
   },
   "labResults": {
     "emptyLabResultMessage": "You created a lab result but didn't add any test components. Would you like to delete this lab result?",
@@ -1057,8 +1059,10 @@
       "result": "Result: {{value}}"
     },
     "tagResultCount_other": "{{count}} tag results",
+    "tagResultCount_one": "{{count}} tag result",
     "tagSearchFailed": "Tag search failed. Please try again.",
     "textResultCount_other": "{{count}} text results",
+    "textResultCount_one": "{{count}} text result",
     "title": "Search Results",
     "types": {
       "encounters": "Visits",
@@ -1252,17 +1256,24 @@
     "title": "Tag Management"
   },
   "time": {
-    "day": "day",
-    "days": "days",
+    "day_one": "day",
+    "day_few": "days",
+    "day_many": "days",
+    "day_other": "days",
     "ended": "ended",
-    "month": "month",
-    "months": "months",
+    "month_one": "month",
+    "month_few": "months",
+    "month_many": "months",
+    "month_other": "months",
     "ongoing": "ongoing",
-    "year": "year",
-    "years": "years"
+    "year_one": "year",
+    "year_few": "years",
+    "year_many": "years",
+    "year_other": "years"
   },
   "trash": {
-    "fileCount_one": "{{count}} file"
+    "fileCount_one": "{{count}} file",
+    "fileCount_other": "{{count}} files"
   },
   "treatments": {
     "addFirstTreatment": "Add Your First Treatment",

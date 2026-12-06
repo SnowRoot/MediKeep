@@ -205,7 +205,6 @@
     "event": "Evento",
     "exportCsv": "Esporta CSV",
     "facility": "Struttura",
-    "filesThatHaveExceededTheRetentionPeriodWillBeRemovedCurrentlyThereVerbStrongcountFilesstrongInTheTrashTotallingStrongsizestrong": "I file che hanno superato il periodo di conservazione verranno rimossi. Attualmente {{verb}} <strong>{{count}} {{files}}</strong> nel cestino per un totale di <strong>{{size}}</strong>.",
     "firstName": "Nome",
     "generatedOn": "Generato il: {{date}}",
     "groupNumber": "Numero gruppo",

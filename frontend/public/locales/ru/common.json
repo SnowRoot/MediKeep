@@ -546,7 +546,11 @@
     "viewDetails": "Просмотреть подробности",
     "viewPharmacyDetails": "Просмотреть данные аптеки",
     "visitWebsite": "Перейти на сайт ↗",
-    "yes": "Да"
+    "yes": "Да",
+    "tableWithRows_one": "{{name}} с {{count}} строкой",
+    "tableWithRows_few": "{{name}} с {{count}} строками",
+    "tableWithRows_many": "{{name}} с {{count}} строками",
+    "tableWithRows_other": "{{name}} с {{count}} строками"
   },
   "labResults": {
     "emptyLabResultMessage": "Вы создали результат анализа, но не добавили компоненты теста. Хотите удалить этот результат анализа?",
@@ -975,6 +979,8 @@
     "activeFilterCount": "{{count}} активных фильтров",
     "activeFilterCount_one": "{{count}} активный фильтр",
     "activeFilterCount_other": "{{count}} активных фильтров",
+    "activeFilterCount_few": "{{count}} активных фильтра",
+    "activeFilterCount_many": "{{count}} активных фильтров",
     "activeFilters": "Активные фильтры",
     "addMoreTags": "Добавить ещё теги",
     "advancedFilters": "Расширенные фильтры",
@@ -1041,9 +1047,13 @@
     "resultCount": "{{count}} результатов",
     "resultCount_one": "{{count}} результат",
     "resultCount_other": "{{count}} результатов",
+    "resultCount_few": "{{count}} результата",
+    "resultCount_many": "{{count}} результатов",
     "resultsFound": "Найдено {{count}} результат",
     "resultsFound_one": "Найдено {{count}} результат",
     "resultsFound_other": "Найдено {{count}} результатов",
+    "resultsFound_few": "Найдено {{count}} результата",
+    "resultsFound_many": "Найдено {{count}} результатов",
     "searchFailed": "Поиск не удался. Попробуйте снова.",
     "searching": "Поиск...",
     "seeAll": "Показать всё",
@@ -1057,8 +1067,14 @@
       "result": "Результат: {{value}}"
     },
     "tagResultCount_other": "{{count}} результатов по тегам",
+    "tagResultCount_one": "{{count}} результат по тегу",
+    "tagResultCount_few": "{{count}} результата по тегам",
+    "tagResultCount_many": "{{count}} результатов по тегам",
     "tagSearchFailed": "Поиск по тегам не удался. Попробуйте снова.",
     "textResultCount_other": "{{count}} текстовых результатов",
+    "textResultCount_one": "{{count}} текстовый результат",
+    "textResultCount_few": "{{count}} текстовых результата",
+    "textResultCount_many": "{{count}} текстовых результатов",
     "title": "Результаты поиска",
     "types": {
       "encounters": "Визиты",
@@ -1252,17 +1268,26 @@
     "title": "Управление тегами"
   },
   "time": {
-    "day": "день",
-    "days": "дней",
+    "day_one": "день",
+    "day_few": "дня",
+    "day_many": "дней",
+    "day_other": "дней",
     "ended": "завершено",
-    "month": "месяц",
-    "months": "месяцев",
+    "month_one": "месяц",
+    "month_few": "месяца",
+    "month_many": "месяцев",
+    "month_other": "месяцев",
     "ongoing": "продолжается",
-    "year": "год",
-    "years": "лет"
+    "year_one": "год",
+    "year_few": "года",
+    "year_many": "лет",
+    "year_other": "лет"
   },
   "trash": {
-    "fileCount_one": "{{count}} файл"
+    "fileCount_one": "{{count}} файл",
+    "fileCount_few": "{{count}} файла",
+    "fileCount_many": "{{count}} файлов",
+    "fileCount_other": "{{count}} файлов"
   },
   "treatments": {
     "addFirstTreatment": "Добавить первое лечение",

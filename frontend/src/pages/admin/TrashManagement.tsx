@@ -83,10 +83,6 @@ function getErrorMessage(err: unknown, fallback: string): string {
   return err instanceof Error ? err.message : fallback;
 }
 
-function pluralFiles(count: number): string {
-  return count === 1 ? 'file' : 'files';
-}
-
 function getFileExtension(filename: string): string | null {
   const dotIndex = filename.lastIndexOf('.');
   if (dotIndex <= 0 || dotIndex === filename.length - 1) return null;
@@ -463,11 +459,10 @@ function TrashManagement(): React.ReactElement {
           <Text size="sm" c="dimmed">
             {t(
               'trash.showingFiltered',
-              'Showing {{shown}} of {{total}} {{files}}',
+              'Showing {{shown}} of {{total}}',
               {
                 shown: filteredItems.length,
                 total: trashItems.length,
-                files: pluralFiles(trashItems.length),
               }
             )}
             {hasActiveFilters ? ` ${t('trash.filtered', '(filtered)')}` : ''}
@@ -741,11 +736,9 @@ function TrashManagement(): React.ReactElement {
         <Text size="sm">
           {t(
             'trash.purgeDescription',
-            'Files that have exceeded the retention period will be removed. Currently there {{verb}} <strong>{{count}} {{files}}</strong> in the trash totalling <strong>{{size}}</strong>.',
+            'Files that have exceeded the retention period will be removed. Currently there are <strong>{{count}} files</strong> in the trash totalling <strong>{{size}}</strong>.',
             {
-              verb: trashItems.length === 1 ? 'is' : 'are',
               count: trashItems.length,
-              files: pluralFiles(trashItems.length),
               size: totalSize,
             }
           )}

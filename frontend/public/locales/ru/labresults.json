@@ -133,6 +133,9 @@
     "noComponentsDescription": "Результаты исследования появятся здесь после их добавления к этому результату исследования.",
     "referenceLabel": "Референс:",
     "resultsGrouped": "Еще {{count}} результат в этой группе",
+    "resultsGrouped_one": "Еще {{count}} результат в этой группе",
+    "resultsGrouped_few": "Еще {{count}} результата в этой группе",
+    "resultsGrouped_many": "Еще {{count}} результатов в этой группе",
     "resultsGrouped_other": "Еще {{count}} результатов в этой группе",
     "trendAvailable": "Данные динамики доступны"
   },

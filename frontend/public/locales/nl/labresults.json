@@ -127,6 +127,7 @@
     "noComponentsDescription": "Testresultaten verschijnen hier zodra ze aan dit labresultaat zijn toegevoegd.",
     "referenceLabel": "Referentie:",
     "resultsGrouped": "{{count}} extra resultaat in deze groep",
+    "resultsGrouped_one": "{{count}} extra resultaat in deze groep",
     "resultsGrouped_other": "{{count}} extra resultaten in deze groep",
     "trendAvailable": "Trendgegevens beschikbaar"
   },

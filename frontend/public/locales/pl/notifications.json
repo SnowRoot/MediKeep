@@ -40,7 +40,7 @@
         "placeholder": "notifications@example.com"
       },
       "smtpHost": {
-        "description": "Serwer SMTP Twojego dostawcy poczty e-mail",
+        "description": "Serwer SMTP twojego dostawcy poczty e-mail",
         "label": "Serwer SMTP",
         "placeholder": "smtp.gmail.com"
       },
@@ -110,7 +110,7 @@
         "placeholder": "5"
       },
       "serverUrl": {
-        "description": "Adres URL Twojego serwera Gotify",
+        "description": "Adres URL twojego serwera Gotify",
         "label": "Adres URL serwera",
         "placeholder": "https://gotify.example.com"
       }
@@ -144,6 +144,8 @@
     },
     "sentCount_one": "Wysłano {{count}}",
     "sentCount_other": "Wysłano {{count}}",
+    "sentCount_few": "Wysłano {{count}}",
+    "sentCount_many": "Wysłano {{count}}",
     "test": "Test",
     "testError": "Nie udało się wysłać powiadomienia testowego",
     "testFailed": "Powiadomienie testowe nie powiodło się",
@@ -186,7 +188,7 @@
   "error": "Nie udało się załadować ustawień powiadomień",
   "events": {
     "backup_code_used": {
-      "description": "Gdy kod zapasowy zostanie użyty do zalogowania na Twoje konto",
+      "description": "Gdy kod zapasowy zostanie użyty do zalogowania na twoje konto",
       "name": "Użyto kodu zapasowego"
     },
     "backup_completed": {
@@ -206,11 +208,11 @@
       "name": "Szczepienie przeterminowane"
     },
     "invitation_accepted": {
-      "description": "Gdy Twoje zaproszenie do udostępniania zostanie zaakceptowane",
+      "description": "Gdy twoje zaproszenie do udostępniania zostanie zaakceptowane",
       "name": "Zaproszenie zaakceptowane"
     },
     "invitation_received": {
-      "description": "Gdy ktoś udostępni Ci rekordy",
+      "description": "Gdy ktoś udostępni ci rekordy",
       "name": "Otrzymano zaproszenie"
     },
     "lab_result_abnormal": {
@@ -222,7 +224,7 @@
       "name": "Wyniki badań laboratoryjnych dostępne"
     },
     "login_from_new_device": {
-      "description": "Gdy Twoje konto zostanie użyte z nowego urządzenia",
+      "description": "Gdy twoje konto zostanie użyte z nowego urządzenia",
       "name": "Logowanie z nowego urządzenia"
     },
     "medication_reminder_due": {
@@ -230,11 +232,11 @@
       "name": "Przypomnienie o leku"
     },
     "password_changed": {
-      "description": "Gdy Twoje hasło zostanie zmienione",
+      "description": "Gdy twoje hasło zostanie zmienione",
       "name": "Hasło zmienione"
     },
     "sessions_revoked": {
-      "description": "Gdy Twoje inne urządzenia zostaną wylogowane",
+      "description": "Gdy twoje inne urządzenia zostaną wylogowane",
       "name": "Inne urządzenia wylogowane"
     },
     "share_revoked": {
@@ -246,11 +248,11 @@
       "name": "Powiadomienie testowe"
     },
     "two_factor_disabled": {
-      "description": "Gdy weryfikacja dwuetapowa zostanie wyłączona dla Twojego konta",
+      "description": "Gdy weryfikacja dwuetapowa zostanie wyłączona dla twojego konta",
       "name": "Weryfikacja dwuetapowa wyłączona"
     },
     "two_factor_failures": {
-      "description": "Gdy użyto Twojego hasła, ale zbyt wiele kodów weryfikacji dwuetapowej było błędnych",
+      "description": "Gdy użyto twojego hasła, ale zbyt wiele kodów weryfikacji dwuetapowej było błędnych",
       "name": "Powtarzające się błędne kody"
     },
     "visit_reminder_due": {
@@ -259,7 +261,7 @@
     }
   },
   "history": {
-    "description": "Ostatnie powiadomienia wysłane przez Twoje kanały",
+    "description": "Ostatnie powiadomienia wysłane przez twoje kanały",
     "fields": {
       "channel": "Kanał"
     },
@@ -400,10 +402,10 @@
       "validationError": "Błąd walidacji"
     },
     "security": {
-      "backupCodesLow_few": "Pozostały Ci {{count}} kody zapasowe. Wygeneruj nowe w Ustawieniach.",
-      "backupCodesLow_many": "Pozostało Ci {{count}} kodów zapasowych. Wygeneruj nowe w Ustawieniach.",
-      "backupCodesLow_one": "Pozostał Ci {{count}} kod zapasowy. Wygeneruj nowe w Ustawieniach.",
-      "backupCodesLow_other": "Pozostało Ci {{count}} kodów zapasowych. Wygeneruj nowe w Ustawieniach.",
+      "backupCodesLow_few": "Pozostały ci {{count}} kody zapasowe. Wygeneruj nowe w Ustawieniach.",
+      "backupCodesLow_many": "Pozostało ci {{count}} kodów zapasowych. Wygeneruj nowe w Ustawieniach.",
+      "backupCodesLow_one": "Pozostał ci {{count}} kod zapasowy. Wygeneruj nowe w Ustawieniach.",
+      "backupCodesLow_other": "Pozostało ci {{count}} kodów zapasowych. Wygeneruj nowe w Ustawieniach.",
       "backupCodesRegenerated": "Wygenerowano nowe kody zapasowe. Stare już nie działają.",
       "lockoutCleared": "{{username}} może ponownie spróbować się zalogować.",
       "lockoutClearFailed": "Nie udało się zdjąć blokady logowania. Spróbuj ponownie.",

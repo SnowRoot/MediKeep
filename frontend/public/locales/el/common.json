@@ -546,7 +546,9 @@
     "viewDetails": "Προβολή Στοιχείων",
     "viewPharmacyDetails": "Προβολή στοιχείων φαρμακείου",
     "visitWebsite": "Επίσκεψη Ιστοσελίδας ↗",
-    "yes": "Ναι"
+    "yes": "Ναι",
+    "tableWithRows_one": "{{name}} με {{count}} γραμμή",
+    "tableWithRows_other": "{{name}} με {{count}} γραμμές"
   },
   "labResults": {
     "emptyLabResultMessage": "Δημιουργήσατε ένα εργαστηριακό αποτέλεσμα αλλά δεν προσθέσατε στοιχεία εξέτασης. Θέλετε να διαγράψετε αυτό το εργαστηριακό αποτέλεσμα;",
@@ -1057,8 +1059,10 @@
       "result": "Αποτέλεσμα: {{value}}"
     },
     "tagResultCount_other": "{{count}} αποτελέσματα ετικετών",
+    "tagResultCount_one": "{{count}} αποτέλεσμα ετικέτας",
     "tagSearchFailed": "Η αναζήτηση ετικετών απέτυχε. Παρακαλούμε δοκιμάστε ξανά.",
     "textResultCount_other": "{{count}} αποτελέσματα κειμένου",
+    "textResultCount_one": "{{count}} αποτέλεσμα κειμένου",
     "title": "Αποτελέσματα Αναζήτησης",
     "types": {
       "encounters": "Επισκέψεις",
@@ -1252,17 +1256,18 @@
     "title": "Διαχείριση Ετικετών"
   },
   "time": {
-    "day": "ημέρα",
-    "days": "ημέρες",
+    "day_one": "ημέρα",
+    "day_other": "ημέρες",
     "ended": "έληξε",
-    "month": "μήνας",
-    "months": "μήνες",
+    "month_one": "μήνας",
+    "month_other": "μήνες",
     "ongoing": "σε εξέλιξη",
-    "year": "έτος",
-    "years": "έτη"
+    "year_one": "έτος",
+    "year_other": "έτη"
   },
   "trash": {
-    "fileCount_one": "{{count}} αρχείο"
+    "fileCount_one": "{{count}} αρχείο",
+    "fileCount_other": "{{count}} αρχεία"
   },
   "treatments": {
     "addFirstTreatment": "Προσθέστε την Πρώτη σας Θεραπεία",

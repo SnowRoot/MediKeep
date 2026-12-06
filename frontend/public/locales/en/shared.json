@@ -205,7 +205,6 @@
     "event": "Event",
     "exportCsv": "Export CSV",
     "facility": "Facility",
-    "filesThatHaveExceededTheRetentionPeriodWillBeRemovedCurrentlyThereVerbStrongcountFilesstrongInTheTrashTotallingStrongsizestrong": "Files that have exceeded the retention period will be removed. Currently there {{verb}} <strong>{{count}} {{files}}</strong> in the trash totalling <strong>{{size}}</strong>.",
     "firstName": "First Name",
     "generatedOn": "Generated on: {{date}}",
     "groupNumber": "Group Number",

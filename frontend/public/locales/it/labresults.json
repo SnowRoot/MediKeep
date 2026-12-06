@@ -127,6 +127,7 @@
     "noComponentsDescription": "I risultati dell'esame appariranno qui una volta aggiunti a questo risultato di laboratorio.",
     "referenceLabel": "Riferimento:",
     "resultsGrouped": "{{count}} altro risultato in questo gruppo",
+    "resultsGrouped_one": "{{count}} altro risultato in questo gruppo",
     "resultsGrouped_other": "{{count}} altri risultati in questo gruppo",
     "trendAvailable": "Dati di tendenza disponibili"
   },

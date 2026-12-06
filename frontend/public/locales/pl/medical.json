@@ -477,6 +477,8 @@
       "dosesCount": "Liczba dawek: {{count}}",
       "dosesCount_one": "Dawki: {{count}}",
       "dosesCount_other": "Dawki: {{count}}",
+      "dosesCount_few": "Dawki: {{count}}",
+      "dosesCount_many": "Dawki: {{count}}",
       "dosesCountSingular": "1 dawka",
       "emptyAll": "Brak zarejestrowanych szczepień.",
       "emptyRange": "Brak szczepień w tym zakresie.",
@@ -488,11 +490,15 @@
       "recordCount": "Liczba szczepień: {{count}}",
       "recordCount_one": "Szczepienia: {{count}}",
       "recordCount_other": "Szczepienia: {{count}}",
+      "recordCount_few": "Szczepienia: {{count}}",
+      "recordCount_many": "Szczepienia: {{count}}",
       "recordCountSingular": "1 szczepienie",
       "unlinkedTag": "Niepowiązane",
       "unmatchedBanner": "Liczba niepowiązanych wpisów: {{count}}. Edytuj wpis i wybierz go ponownie z autouzupełniania, aby go powiązać.",
       "unmatchedBanner_one": "Niepołączone rekordy: {{count}}. Edytuj rekord i wybierz go ponownie z autouzupełniania, aby go połączyć.",
       "unmatchedBanner_other": "Niepołączone rekordy: {{count}}. Edytuj rekord i wybierz go ponownie z autouzupełniania, aby go połączyć.",
+      "unmatchedBanner_few": "Niepołączone rekordy: {{count}}. Edytuj rekord i wybierz go ponownie z autouzupełniania, aby go połączyć.",
+      "unmatchedBanner_many": "Niepołączone rekordy: {{count}}. Edytuj rekord i wybierz go ponownie z autouzupełniania, aby go połączyć.",
       "unmatchedTitle": "Niektóre wpisy nie są powiązane z biblioteką szczepionek",
       "viewMode": {
         "byDate": "Według daty",
@@ -1004,6 +1010,8 @@
       "conditionLinkPartialFailure": "Nie udało się powiązać {{count}} schorzeń",
       "conditionLinkPartialFailure_one": "Nie udało się powiązać {{count}} schorzenia",
       "conditionLinkPartialFailure_other": "Nie udało się powiązać {{count}} schorzeń",
+      "conditionLinkPartialFailure_few": "Nie udało się powiązać {{count}} schorzenia",
+      "conditionLinkPartialFailure_many": "Nie udało się powiązać {{count}} schorzeń",
       "saving": "Zapisywanie leku...",
       "updateMedication": "Aktualizuj lek"
     },
@@ -1085,6 +1093,8 @@
         "max": "Maksymalnie {{count}} godzin",
         "max_one": "Maksymalnie {{count}} godzin",
         "max_other": "Maksymalnie {{count}} godzin",
+        "max_few": "Maksymalnie {{count}} godzin",
+        "max_many": "Maksymalnie {{count}} godzin",
         "removeAriaLabel": "Usuń godzinę"
       },
       "viewNone": "Brak skonfigurowanych przypomnień"
@@ -1771,7 +1781,7 @@
         "unit": "Jednostka"
       },
       "enabled": {
-        "description": "Wysyła powiadomienie przez Twoje kanały powiadomień.",
+        "description": "Wysyła powiadomienie przez twoje kanały powiadomień.",
         "label": "Przypomnij mi o tej wizycie"
       },
       "includeDetails": {

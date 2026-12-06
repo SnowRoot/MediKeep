@@ -93,18 +93,13 @@ const ConditionCard = ({
 
     let duration;
     if (diffDays < 30) {
-      const unit =
-        diffDays === 1 ? t('common:time.day') : t('common:time.days');
-      duration = `${diffDays} ${unit}`;
+      duration = `${diffDays} ${t('common:time.day', { count: diffDays })}`;
     } else if (diffDays < 365) {
       const months = Math.floor(diffDays / 30);
-      const unit =
-        months === 1 ? t('common:time.month') : t('common:time.months');
-      duration = `${months} ${unit}`;
+      duration = `${months} ${t('common:time.month', { count: months })}`;
     } else {
       const years = Math.floor(diffDays / 365);
-      const unit = years === 1 ? t('common:time.year') : t('common:time.years');
-      duration = `${years} ${unit}`;
+      duration = `${years} ${t('common:time.year', { count: years })}`;
     }
 
     // Add appropriate suffix based on condition status

@@ -205,7 +205,6 @@
     "event": "事件",
     "exportCsv": "导出 CSV",
     "facility": "医疗机构",
-    "filesThatHaveExceededTheRetentionPeriodWillBeRemovedCurrentlyThereVerbStrongcountFilesstrongInTheTrashTotallingStrongsizestrong": "超过保留期限的文件将被删除。回收站中目前{{verb}} <strong>{{count}} {{files}}</strong>，总计 <strong>{{size}}</strong>。",
     "firstName": "名",
     "generatedOn": "生成时间：{{date}}",
     "groupNumber": "组号",

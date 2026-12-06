@@ -126,6 +126,7 @@
     "noComponentsDescription": "ผลการตรวจจะแสดงที่นี่เมื่อมีการเพิ่มเข้าในผลแลปนี้",
     "referenceLabel": "ค่าปกติ:",
     "resultsGrouped": "อีก {{count}} ผลในกลุ่มนี้",
+    "resultsGrouped_one": "อีก {{count}} ผลในกลุ่มนี้",
     "resultsGrouped_other": "อีก {{count}} ผลในกลุ่มนี้",
     "trendAvailable": "มีข้อมูลแนวโน้ม"
   },

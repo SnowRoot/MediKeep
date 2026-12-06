@@ -127,6 +127,7 @@
     "noComponentsDescription": "Los resultados de la prueba aparecerán aquí una vez que se agreguen a este resultado de laboratorio.",
     "referenceLabel": "Referencia:",
     "resultsGrouped": "{{count}} resultado más en este grupo",
+    "resultsGrouped_one": "{{count}} resultado más en este grupo",
     "resultsGrouped_other": "{{count}} resultados más en este grupo",
     "trendAvailable": "Datos de tendencia disponibles"
   },
