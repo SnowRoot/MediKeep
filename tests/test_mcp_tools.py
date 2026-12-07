@@ -61,6 +61,8 @@ READ_TOOL_NAMES = {
     "list_encounters",
     "list_lab_results",
     "get_lab_result",
+    "get_lab_components",
+    "search_lab_components",
     "list_vitals",
     "list_symptoms",
     "list_injuries",
@@ -612,6 +614,48 @@ class TestToolBehavior:
         result = tm.get_tool("get_lab_result").fn(lab_result_id=7)
         assert result["id"] == 7
         assert captured["path"] == f"{API_PREFIX}/lab-results/7"
+
+    def test_get_lab_components_builds_components_path(self):
+        captured: dict[str, Any] = {}
+
+        def handle(request: httpx.Request) -> httpx.Response:
+            if request.method == "POST" and request.url.path == LOGIN_PATH:
+                return httpx.Response(200, json={"access_token": fresh_token()})
+            captured["path"] = request.url.path
+            captured["params"] = dict(request.url.params)
+            return httpx.Response(
+                200,
+                json=[
+                    {"id": 36, "test_name": "Żelazo", "value": 179, "unit": "µg/dL"}
+                ],
+            )
+
+        transport = MockTransport(handle)
+        tm = build_tools(make_client(transport))
+        result = tm.get_tool("get_lab_components").fn(lab_result_id=7, limit=500)
+        # The measured values of a lab result come from its components.
+        assert result["items"][0]["test_name"] == "Żelazo"
+        assert result["has_more"] is False
+        assert captured["path"] == f"{API_PREFIX}/lab-test-components/lab-result/7/components"
+        assert captured["params"] == {"limit": "500", "skip": "0"}
+
+    def test_search_lab_components_passes_query_and_drops_empty_filters(self):
+        captured: dict[str, Any] = {}
+
+        def handle(request: httpx.Request) -> httpx.Response:
+            if request.method == "POST" and request.url.path == LOGIN_PATH:
+                return httpx.Response(200, json={"access_token": fresh_token()})
+            captured["path"] = request.url.path
+            captured["params"] = dict(request.url.params)
+            return httpx.Response(200, json=[{"id": 36, "test_name": "Żelazo"}])
+
+        transport = MockTransport(handle)
+        tm = build_tools(make_client(transport))
+        result = tm.get_tool("search_lab_components").fn(query="żelazo")
+        assert result["count"] == 1
+        assert captured["path"] == f"{API_PREFIX}/lab-test-components/components/search"
+        # None filters must be dropped, not sent as empty query params.
+        assert captured["params"] == {"q": "żelazo", "limit": "100", "skip": "0"}
 
     def test_get_patient_profile_uses_active_patient(self):
         active = {"id": 2, "first_name": "Grzegorz"}
