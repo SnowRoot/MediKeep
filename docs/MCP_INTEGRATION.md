@@ -43,7 +43,7 @@ endpoints as LLM tools — no changes to the MediKeep app itself.
 | `list_procedures` | Procedures, filterable by status |
 | `list_treatments` | Treatments, filterable by condition/status |
 | `list_encounters` | Clinical encounters/visits |
-| `list_lab_results` | Lab tests and panels |
+| `list_lab_results` / `get_lab_result` | Lab tests and panels; the detail tool includes attached files |
 | `list_vitals` | BP, heart rate, temperature, weight, SpO2, glucose, ... |
 | `list_symptoms` | Symptom definitions (episodes are occurrences) |
 | `list_injuries` | Injuries, filterable by status |
@@ -54,6 +54,17 @@ endpoints as LLM tools — no changes to the MediKeep app itself.
 `add_medication`, `add_vital`, `add_symptom`, `log_symptom_occurrence`,
 `add_condition`, `add_allergy`, `add_immunization`, `add_lab_result`,
 `add_encounter`, `add_treatment`, `add_procedure`.
+
+### Pagination
+
+MediKeep's list endpoints paginate with `skip`/`limit` and return no total
+count. The MCP server therefore wraps every list result as
+`{"items": [...], "count": <returned>, "has_more": <bool>}` — and adds a
+`hint` with the next `skip` offset when `has_more` is true (a full page is
+the only truncation signal the API gives). `count` is the number of records
+*in this response*, not the total in the database; when an LLM needs the
+complete list it must keep calling the tool with a larger `skip` until
+`has_more` is false.
 
 ## Running with Docker Compose (recommended)
 
