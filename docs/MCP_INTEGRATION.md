@@ -43,10 +43,12 @@ endpoints as LLM tools — no changes to the MediKeep app itself.
 | `list_procedures` | Procedures, filterable by status |
 | `list_treatments` | Treatments, filterable by condition/status |
 | `list_encounters` | Clinical encounters/visits |
+| `list_practitioners` | The account's doctors/specialists/clinics (user-level, no `patient_id`) |
 | `list_lab_results` / `get_lab_result` | Lab tests and panels; the detail tool includes attached files |
 | `get_lab_components` / `search_lab_components` | The measured values inside lab results (e.g. hemoglobin, serum iron) with units and reference ranges; search finds a measurement across all results |
 | `list_vitals` | BP, heart rate, temperature, weight, SpO2, glucose, ... |
-| `list_symptoms` | Symptom definitions (episodes are occurrences) |
+| `list_symptoms` | Symptom definitions |
+| `list_symptom_occurrences` | The episode history of one symptom (when, severity, duration, triggers) |
 | `list_injuries` | Injuries, filterable by status |
 | `list_imaging_studies` | X-ray/CT/MRI/ultrasound studies |
 
@@ -66,6 +68,18 @@ the only truncation signal the API gives). `count` is the number of records
 *in this response*, not the total in the database; when an LLM needs the
 complete list it must keep calling the tool with a larger `skip` until
 `has_more` is false.
+
+### Patient scoping
+
+Read tools (`search_records`, all `list_*`, `search_lab_components`,
+`get_recent_activity`) return the **active** patient's records by default.
+Each of them also accepts an optional `patient_id`: pass an id from
+`list_accessible_patients` to read another patient the account manages
+(e.g. a family member) instead. The API enforces access — a `patient_id`
+the account cannot view is rejected with an error. The id-based tools
+(`get_medication`, `get_lab_result`, `get_lab_components`) need no scoping:
+the record id identifies the patient's data and access is checked per
+record.
 
 ## Running with Docker Compose (recommended)
 

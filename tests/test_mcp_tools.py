@@ -59,12 +59,14 @@ READ_TOOL_NAMES = {
     "list_procedures",
     "list_treatments",
     "list_encounters",
+    "list_practitioners",
     "list_lab_results",
     "get_lab_result",
     "get_lab_components",
     "search_lab_components",
     "list_vitals",
     "list_symptoms",
+    "list_symptom_occurrences",
     "list_injuries",
     "list_imaging_studies",
 }
@@ -562,6 +564,7 @@ class TestToolBehavior:
         params = captured["params"]
         assert "name" not in params
         assert "status" not in params
+        assert "patient_id" not in params
         assert params["limit"] == "50"
         assert params["skip"] == "0"
 
@@ -802,6 +805,131 @@ class TestToolBehavior:
             "count": 0,
             "has_more": False,
         }
+
+    # Tools that accept an optional patient_id so the caller can read a
+    # different accessible patient's records (family members, ...). The API
+    # validates access server-side (get_accessible_patient_id); the tool
+    # only forwards the parameter.
+    PATIENT_SCOPED_TOOLS = (
+        "search_records",
+        "list_medications",
+        "list_conditions",
+        "list_allergies",
+        "list_immunizations",
+        "list_procedures",
+        "list_treatments",
+        "list_encounters",
+        "list_lab_results",
+        "list_vitals",
+        "list_symptoms",
+        "list_injuries",
+        "list_imaging_studies",
+    )
+
+    def test_patient_scoped_tools_forward_patient_id(self):
+        seen: dict[str, Any] = {}
+
+        def handle(request: httpx.Request) -> httpx.Response:
+            if request.method == "POST" and request.url.path == LOGIN_PATH:
+                return httpx.Response(200, json={"access_token": fresh_token()})
+            seen[request.url.path] = request.url.params
+            return httpx.Response(200, json=[])
+
+        transport = MockTransport(handle)
+        tm = build_tools(make_client(transport))
+        for name in self.PATIENT_SCOPED_TOOLS:
+            tm.get_tool(name).fn(patient_id=4)
+        assert len(seen) == len(self.PATIENT_SCOPED_TOOLS)
+        for path, params in seen.items():
+            assert params["patient_id"] == "4", path
+
+    def test_patient_scoped_tools_omit_patient_id_by_default(self):
+        seen: dict[str, Any] = {}
+
+        def handle(request: httpx.Request) -> httpx.Response:
+            if request.method == "POST" and request.url.path == LOGIN_PATH:
+                return httpx.Response(200, json={"access_token": fresh_token()})
+            seen[request.url.path] = request.url.params
+            return httpx.Response(200, json=[])
+
+        transport = MockTransport(handle)
+        tm = build_tools(make_client(transport))
+        for name in self.PATIENT_SCOPED_TOOLS:
+            tm.get_tool(name).fn()
+        for path, params in seen.items():
+            # No patient requested: the API must fall back to its own
+            # default (the user's patient), not receive patient_id=None.
+            assert "patient_id" not in params, path
+
+    def test_search_lab_components_forwards_patient_id(self):
+        captured: dict[str, Any] = {}
+
+        def handle(request: httpx.Request) -> httpx.Response:
+            if request.method == "POST" and request.url.path == LOGIN_PATH:
+                return httpx.Response(200, json={"access_token": fresh_token()})
+            captured["params"] = dict(request.url.params)
+            return httpx.Response(200, json=[])
+
+        transport = MockTransport(handle)
+        tm = build_tools(make_client(transport))
+        tm.get_tool("search_lab_components").fn(query="żelazo", patient_id=4)
+        assert captured["params"]["q"] == "żelazo"
+        assert captured["params"]["patient_id"] == "4"
+
+    def test_get_recent_activity_explicit_patient_skips_active_lookup(self):
+        def handle(request: httpx.Request) -> httpx.Response:
+            if request.method == "POST" and request.url.path == LOGIN_PATH:
+                return httpx.Response(200, json={"access_token": fresh_token()})
+            return httpx.Response(200, json=[])
+
+        transport = MockTransport(handle)
+        tm = build_tools(make_client(transport))
+        tm.get_tool("get_recent_activity").fn(patient_id=4)
+        # An explicit patient_id is used as-is; the active-patient lookup
+        # (which could resolve to a different person) is skipped.
+        assert [r.url.path for r in transport.requests] == [
+            LOGIN_PATH,
+            RECENT_ACTIVITY_PATH,
+        ]
+        assert transport.requests[-1].url.params["patient_id"] == "4"
+
+    def test_list_practitioners_calls_user_level_endpoint(self):
+        captured: dict[str, Any] = {}
+
+        def handle(request: httpx.Request) -> httpx.Response:
+            if request.method == "POST" and request.url.path == LOGIN_PATH:
+                return httpx.Response(200, json={"access_token": fresh_token()})
+            captured["path"] = request.url.path
+            captured["params"] = dict(request.url.params)
+            return httpx.Response(
+                200, json=[{"id": 1, "first_name": "Anna", "last_name": "Nowak"}]
+            )
+
+        transport = MockTransport(handle)
+        tm = build_tools(make_client(transport))
+        result = tm.get_tool("list_practitioners").fn()
+        assert result["count"] == 1
+        assert captured["path"] == f"{API_PREFIX}/practitioners/"
+        # User-level data: no patient scoping, None filters dropped.
+        assert "patient_id" not in captured["params"]
+        assert "specialty_id" not in captured["params"]
+
+    def test_list_symptom_occurrences_builds_path(self):
+        captured: dict[str, Any] = {}
+
+        def handle(request: httpx.Request) -> httpx.Response:
+            if request.method == "POST" and request.url.path == LOGIN_PATH:
+                return httpx.Response(200, json={"access_token": fresh_token()})
+            captured["path"] = request.url.path
+            captured["params"] = dict(request.url.params)
+            return httpx.Response(200, json=[{"id": 5, "severity": "mild"}])
+
+        transport = MockTransport(handle)
+        tm = build_tools(make_client(transport))
+        result = tm.get_tool("list_symptom_occurrences").fn(symptom_id=12)
+        assert result["items"][0]["severity"] == "mild"
+        assert captured["path"] == f"{API_PREFIX}/symptoms/12/occurrences"
+        assert captured["params"]["limit"] == "100"
 
     def test_add_medication_posts_json_body(self):
         captured: dict[str, Any] = {}
