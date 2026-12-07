@@ -100,6 +100,90 @@ def get_lab_test_components_by_lab_result(
     return components
 
 
+# Search and Filter Endpoints
+# NOTE: these static paths must stay registered BEFORE the
+# "/components/{component_id}" route below — FastAPI matches routes in
+# registration order, so a later static path would be swallowed by the
+# {component_id} pattern and fail int parsing (HTTP 422).
+@router.get("/components/search", response_model=List[LabTestComponentResponse])
+def search_lab_test_components(
+    *,
+    request: Request,
+    q: str = Query(
+        ..., description="Search query for test name, abbreviation, or test code"
+    ),
+    lab_result_id: Optional[int] = Query(None, description="Filter by lab result ID"),
+    category: Optional[str] = Query(None, description="Filter by category"),
+    status: Optional[str] = Query(None, description="Filter by status"),
+    skip: int = Query(0, ge=0, description="Number of records to skip"),
+    limit: int = Query(100, ge=1, le=1000, description="Number of records to return"),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(deps.get_current_user),
+    target_patient_id: int = Depends(deps.get_accessible_patient_id),
+):
+    """Search test components by name, abbreviation, or test code."""
+
+    # Validate and sanitize search input
+    validated_query = validate_search_input(q)
+
+    with handle_database_errors(request=request):
+        # If lab_result_id is specified, verify access to that specific lab result
+        if lab_result_id:
+            db_lab_result = lab_result.get(db, lab_result_id)
+            handle_not_found(db_lab_result, "Lab result", request)
+            deps.verify_patient_view_access(db_lab_result.patient_id, db, current_user)
+
+        # Search components with patient filter to avoid N+1 queries
+        components = lab_test_component.search_components(
+            db,
+            query_text=validated_query,
+            lab_result_id=lab_result_id,
+            patient_id=(
+                target_patient_id if not lab_result_id else None
+            ),  # Only filter by patient if not already filtered by specific lab result
+            category=category,
+            status=status,
+            skip=skip,
+            limit=limit,
+        )
+
+    return components
+
+
+@router.get("/components/abnormal", response_model=List[LabTestComponentResponse])
+def get_abnormal_lab_test_components(
+    *,
+    request: Request,
+    lab_result_id: Optional[int] = Query(None, description="Filter by lab result ID"),
+    skip: int = Query(0, ge=0, description="Number of records to skip"),
+    limit: int = Query(100, ge=1, le=1000, description="Number of records to return"),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(deps.get_current_user),
+    target_patient_id: int = Depends(deps.get_accessible_patient_id),
+):
+    """Get all abnormal test results (high, low, critical, abnormal)."""
+
+    with handle_database_errors(request=request):
+        # If lab_result_id is specified, verify access
+        if lab_result_id:
+            db_lab_result = lab_result.get(db, lab_result_id)
+            handle_not_found(db_lab_result, "Lab result", request)
+            deps.verify_patient_view_access(db_lab_result.patient_id, db, current_user)
+
+        # Get abnormal results with patient filter to avoid N+1 queries
+        components = lab_test_component.get_abnormal_results(
+            db,
+            lab_result_id=lab_result_id,
+            patient_id=(
+                target_patient_id if not lab_result_id else None
+            ),  # Only filter by patient if not already filtered by specific lab result
+            skip=skip,
+            limit=limit,
+        )
+
+    return components
+
+
 @router.get("/components/{component_id}", response_model=LabTestComponentWithLabResult)
 def get_lab_test_component(
     *,
@@ -366,86 +450,6 @@ def delete_lab_test_component(
             entity_name=db_component.test_name,
             request=request,
         )
-
-
-# Search and Filter Endpoints
-@router.get("/components/search", response_model=List[LabTestComponentResponse])
-def search_lab_test_components(
-    *,
-    request: Request,
-    q: str = Query(
-        ..., description="Search query for test name, abbreviation, or test code"
-    ),
-    lab_result_id: Optional[int] = Query(None, description="Filter by lab result ID"),
-    category: Optional[str] = Query(None, description="Filter by category"),
-    status: Optional[str] = Query(None, description="Filter by status"),
-    skip: int = Query(0, ge=0, description="Number of records to skip"),
-    limit: int = Query(100, ge=1, le=1000, description="Number of records to return"),
-    db: Session = Depends(get_db),
-    current_user: User = Depends(deps.get_current_user),
-    target_patient_id: int = Depends(deps.get_accessible_patient_id),
-):
-    """Search test components by name, abbreviation, or test code."""
-
-    # Validate and sanitize search input
-    validated_query = validate_search_input(q)
-
-    with handle_database_errors(request=request):
-        # If lab_result_id is specified, verify access to that specific lab result
-        if lab_result_id:
-            db_lab_result = lab_result.get(db, lab_result_id)
-            handle_not_found(db_lab_result, "Lab result", request)
-            deps.verify_patient_view_access(db_lab_result.patient_id, db, current_user)
-
-        # Search components with patient filter to avoid N+1 queries
-        components = lab_test_component.search_components(
-            db,
-            query_text=validated_query,
-            lab_result_id=lab_result_id,
-            patient_id=(
-                target_patient_id if not lab_result_id else None
-            ),  # Only filter by patient if not already filtered by specific lab result
-            category=category,
-            status=status,
-            skip=skip,
-            limit=limit,
-        )
-
-    return components
-
-
-@router.get("/components/abnormal", response_model=List[LabTestComponentResponse])
-def get_abnormal_lab_test_components(
-    *,
-    request: Request,
-    lab_result_id: Optional[int] = Query(None, description="Filter by lab result ID"),
-    skip: int = Query(0, ge=0, description="Number of records to skip"),
-    limit: int = Query(100, ge=1, le=1000, description="Number of records to return"),
-    db: Session = Depends(get_db),
-    current_user: User = Depends(deps.get_current_user),
-    target_patient_id: int = Depends(deps.get_accessible_patient_id),
-):
-    """Get all abnormal test results (high, low, critical, abnormal)."""
-
-    with handle_database_errors(request=request):
-        # If lab_result_id is specified, verify access
-        if lab_result_id:
-            db_lab_result = lab_result.get(db, lab_result_id)
-            handle_not_found(db_lab_result, "Lab result", request)
-            deps.verify_patient_view_access(db_lab_result.patient_id, db, current_user)
-
-        # Get abnormal results with patient filter to avoid N+1 queries
-        components = lab_test_component.get_abnormal_results(
-            db,
-            lab_result_id=lab_result_id,
-            patient_id=(
-                target_patient_id if not lab_result_id else None
-            ),  # Only filter by patient if not already filtered by specific lab result
-            skip=skip,
-            limit=limit,
-        )
-
-    return components
 
 
 @router.get("/lab-result/{lab_result_id}/statistics", response_model=Dict[str, Any])
