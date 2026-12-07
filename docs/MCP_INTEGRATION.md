@@ -67,6 +67,18 @@ the only truncation signal the API gives). `count` is the number of records
 complete list it must keep calling the tool with a larger `skip` until
 `has_more` is false.
 
+### Patient scoping
+
+Read tools (`search_records`, all `list_*`, `search_lab_components`,
+`get_recent_activity`) return the **active** patient's records by default.
+Each of them also accepts an optional `patient_id`: pass an id from
+`list_accessible_patients` to read another patient the account manages
+(e.g. a family member) instead. The API enforces access — a `patient_id`
+the account cannot view is rejected with an error. The id-based tools
+(`get_medication`, `get_lab_result`, `get_lab_components`) need no scoping:
+the record id identifies the patient's data and access is checked per
+record.
+
 ## Running with Docker Compose (recommended)
 
 The `docker/docker-compose.yml` already includes a `medikeep-mcp` service.

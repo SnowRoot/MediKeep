@@ -77,13 +77,14 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
             "the next page. Measured lab values are components, not lab "
             "results: use get_lab_components for one result's values or "
             "search_lab_components to find a measurement by name. "
-            "get_patient_profile returns the "
-            "active patient (the one whose records the read tools return) "
-            "and its patient_id, which write tools need; use "
-            "list_accessible_patients to see other patients the user "
-            "manages. Write tools (add_*) are only present when the server "
-            "was started with MCP_ALLOW_WRITE=true. Dates use ISO format "
-            "(YYYY-MM-DD)."
+            "Read tools default to the ACTIVE patient's records. "
+            "get_patient_profile returns the active patient and its "
+            "patient_id; use list_accessible_patients to see the other "
+            "patients the user manages and pass one of their ids as the "
+            "patient_id argument of a read tool to fetch that patient's "
+            "records instead (e.g. family members). Write tools (add_*) "
+            "are only present when the server was started with "
+            "MCP_ALLOW_WRITE=true. Dates use ISO format (YYYY-MM-DD)."
         ),
     )
 
@@ -135,6 +136,7 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
         skip: int = 0,
         date_from: Optional[str] = None,
         date_to: Optional[str] = None,
+        patient_id: Optional[int] = None,
     ):
         """Search medical records across all record types in one call.
 
@@ -151,6 +153,8 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
             skip: Pagination offset.
             date_from: Only records from this date onwards (YYYY-MM-DD).
             date_to: Only records up to this date (YYYY-MM-DD).
+            patient_id: Only this patient's records (see
+                list_accessible_patients); default: the active patient.
         """
         return api(
             "get",
@@ -162,6 +166,7 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
             skip=skip,
             date_from=date_from,
             date_to=date_to,
+            patient_id=patient_id,
         )
 
     @server.tool()
@@ -202,25 +207,28 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
         return api("get", "patients/me/dashboard-stats")
 
     @server.tool()
-    def get_recent_activity(limit: int = 15):
-        """Get recent medical activity for the user's active patient
-        (medication updates, lab results, immunizations, conditions,
-        procedures, treatments, encounters, insurance, ...), newest first.
+    def get_recent_activity(limit: int = 15, patient_id: Optional[int] = None):
+        """Get recent medical activity (medication updates, lab results,
+        immunizations, conditions, procedures, treatments, encounters,
+        insurance, ...), newest first.
 
         Args:
             limit: Max activities to return (1-50).
+            patient_id: Only this patient's activity (see
+                list_accessible_patients); default: the active patient.
         """
-        # Scope the feed to the active patient — the same patient whose
-        # records the read tools return (see get_patient_profile). The
-        # endpoint's own default would pick the user's highest-ID patient
-        # record, which may belong to a different person.
-        patient_id: Optional[int] = None
-        try:
-            profile = api("get", "patient-management/active/current")
-        except ToolError:
-            profile = None
-        if isinstance(profile, dict):
-            patient_id = profile.get("id")
+        # Without an explicit patient, scope the feed to the active
+        # patient — the same patient whose records the read tools return
+        # (see get_patient_profile). The endpoint's own default would pick
+        # the user's highest-ID patient record, which may belong to a
+        # different person.
+        if patient_id is None:
+            try:
+                profile = api("get", "patient-management/active/current")
+            except ToolError:
+                profile = None
+            if isinstance(profile, dict):
+                patient_id = profile.get("id")
         # The endpoint caps limit at 50; clamp instead of erroring.
         params: dict[str, Any] = {"limit": min(max(limit, 1), 50)}
         if patient_id is not None:
@@ -233,6 +241,7 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
         status: Optional[str] = None,
         limit: int = 50,
         skip: int = 0,
+        patient_id: Optional[int] = None,
     ):
         """List medications.
 
@@ -241,8 +250,18 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
             status: Filter by status: active, stopped, on-hold, completed, cancelled.
             limit: Max records to return.
             skip: Pagination offset.
+            patient_id: Only this patient's records (see
+                list_accessible_patients); default: the active patient.
         """
-        return api("get", "medications/", name=name, status=status, limit=limit, skip=skip)
+        return api(
+            "get",
+            "medications/",
+            name=name,
+            status=status,
+            limit=limit,
+            skip=skip,
+            patient_id=patient_id,
+        )
 
     @server.tool()
     def get_medication(medication_id: int):
@@ -258,6 +277,7 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
         status: Optional[str] = None,
         limit: int = 50,
         skip: int = 0,
+        patient_id: Optional[int] = None,
     ):
         """List diagnosed conditions.
 
@@ -265,8 +285,17 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
             status: Filter by status: active, inactive, resolved, chronic, recurrence, relapse.
             limit: Max records to return.
             skip: Pagination offset.
+            patient_id: Only this patient's records (see
+                list_accessible_patients); default: the active patient.
         """
-        return api("get", "conditions/", status=status, limit=limit, skip=skip)
+        return api(
+            "get",
+            "conditions/",
+            status=status,
+            limit=limit,
+            skip=skip,
+            patient_id=patient_id,
+        )
 
     @server.tool()
     def list_allergies(
@@ -275,6 +304,7 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
         status: Optional[str] = None,
         limit: int = 50,
         skip: int = 0,
+        patient_id: Optional[int] = None,
     ):
         """List known allergies.
 
@@ -284,6 +314,8 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
             status: Filter by status: active, inactive, resolved, unconfirmed.
             limit: Max records to return.
             skip: Pagination offset.
+            patient_id: Only this patient's records (see
+                list_accessible_patients); default: the active patient.
         """
         return api(
             "get",
@@ -293,6 +325,7 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
             status=status,
             limit=limit,
             skip=skip,
+            patient_id=patient_id,
         )
 
     @server.tool()
@@ -300,6 +333,7 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
         vaccine_name: Optional[str] = None,
         limit: int = 50,
         skip: int = 0,
+        patient_id: Optional[int] = None,
     ):
         """List immunizations (vaccines received).
 
@@ -307,14 +341,24 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
             vaccine_name: Filter by vaccine name (partial match).
             limit: Max records to return.
             skip: Pagination offset.
+            patient_id: Only this patient's records (see
+                list_accessible_patients); default: the active patient.
         """
-        return api("get", "immunizations/", vaccine_name=vaccine_name, limit=limit, skip=skip)
+        return api(
+            "get",
+            "immunizations/",
+            vaccine_name=vaccine_name,
+            limit=limit,
+            skip=skip,
+            patient_id=patient_id,
+        )
 
     @server.tool()
     def list_procedures(
         status: Optional[str] = None,
         limit: int = 50,
         skip: int = 0,
+        patient_id: Optional[int] = None,
     ):
         """List medical procedures.
 
@@ -322,8 +366,17 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
             status: Filter by status: scheduled, in_progress, completed, cancelled, postponed.
             limit: Max records to return.
             skip: Pagination offset.
+            patient_id: Only this patient's records (see
+                list_accessible_patients); default: the active patient.
         """
-        return api("get", "procedures/", status=status, limit=limit, skip=skip)
+        return api(
+            "get",
+            "procedures/",
+            status=status,
+            limit=limit,
+            skip=skip,
+            patient_id=patient_id,
+        )
 
     @server.tool()
     def list_treatments(
@@ -331,6 +384,7 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
         status: Optional[str] = None,
         limit: int = 50,
         skip: int = 0,
+        patient_id: Optional[int] = None,
     ):
         """List treatments (therapy plans, e.g. physiotherapy, medication plans).
 
@@ -339,6 +393,8 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
             status: Filter by status: planned, active, in_progress, completed, cancelled, on_hold.
             limit: Max records to return.
             skip: Pagination offset.
+            patient_id: Only this patient's records (see
+                list_accessible_patients); default: the active patient.
         """
         return api(
             "get",
@@ -347,6 +403,7 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
             status=status,
             limit=limit,
             skip=skip,
+            patient_id=patient_id,
         )
 
     @server.tool()
@@ -354,6 +411,7 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
         practitioner_id: Optional[int] = None,
         limit: int = 50,
         skip: int = 0,
+        patient_id: Optional[int] = None,
     ):
         """List clinical encounters (visits to practitioners).
 
@@ -361,18 +419,39 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
             practitioner_id: Only encounters with this practitioner.
             limit: Max records to return.
             skip: Pagination offset.
+            patient_id: Only this patient's records (see
+                list_accessible_patients); default: the active patient.
         """
-        return api("get", "encounters/", practitioner_id=practitioner_id, limit=limit, skip=skip)
+        return api(
+            "get",
+            "encounters/",
+            practitioner_id=practitioner_id,
+            limit=limit,
+            skip=skip,
+            patient_id=patient_id,
+        )
 
     @server.tool()
-    def list_lab_results(limit: int = 50, skip: int = 0):
+    def list_lab_results(
+        limit: int = 50,
+        skip: int = 0,
+        patient_id: Optional[int] = None,
+    ):
         """List lab results (individual tests and panels, newest first).
 
         Args:
             limit: Max records to return (1-1000).
             skip: Pagination offset.
+            patient_id: Only this patient's records (see
+                list_accessible_patients); default: the active patient.
         """
-        return api("get", "lab-results/", limit=limit, skip=skip)
+        return api(
+            "get",
+            "lab-results/",
+            limit=limit,
+            skip=skip,
+            patient_id=patient_id,
+        )
 
     @server.tool()
     def get_lab_result(lab_result_id: int):
@@ -416,6 +495,7 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
         status: Optional[str] = None,
         limit: int = 100,
         skip: int = 0,
+        patient_id: Optional[int] = None,
     ):
         """Search measured lab values by test name, abbreviation, or code.
 
@@ -430,6 +510,8 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
             status: Only components with this status (e.g. "abnormal").
             limit: Max components to return (1-1000).
             skip: Pagination offset.
+            patient_id: Only this patient's records (see
+                list_accessible_patients); default: the active patient.
         """
         return api(
             "get",
@@ -439,6 +521,7 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
             status=status,
             limit=limit,
             skip=skip,
+            patient_id=patient_id,
         )
 
     @server.tool()
@@ -450,6 +533,7 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
         glucose_context: Optional[str] = None,
         limit: int = 50,
         skip: int = 0,
+        patient_id: Optional[int] = None,
     ):
         """List vitals readings (blood pressure, heart rate, temperature,
         weight, oxygen saturation, blood glucose, ...).
@@ -463,6 +547,8 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
             glucose_context: For blood glucose: fasting, before_meal, after_meal, random.
             limit: Max records to return.
             skip: Pagination offset.
+            patient_id: Only this patient's records (see
+                list_accessible_patients); default: the active patient.
         """
         return api(
             "get",
@@ -474,6 +560,7 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
             glucose_context=glucose_context,
             limit=limit,
             skip=skip,
+            patient_id=patient_id,
         )
 
     @server.tool()
@@ -482,6 +569,7 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
         search: Optional[str] = None,
         limit: int = 50,
         skip: int = 0,
+        patient_id: Optional[int] = None,
     ):
         """List symptom definitions (each symptom has individual occurrences).
 
@@ -490,14 +578,25 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
             search: Filter by symptom name (partial match).
             limit: Max records to return.
             skip: Pagination offset.
+            patient_id: Only this patient's records (see
+                list_accessible_patients); default: the active patient.
         """
-        return api("get", "symptoms/", status=status, search=search, limit=limit, skip=skip)
+        return api(
+            "get",
+            "symptoms/",
+            status=status,
+            search=search,
+            limit=limit,
+            skip=skip,
+            patient_id=patient_id,
+        )
 
     @server.tool()
     def list_injuries(
         status: Optional[str] = None,
         limit: int = 50,
         skip: int = 0,
+        patient_id: Optional[int] = None,
     ):
         """List injuries.
 
@@ -505,18 +604,39 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
             status: Filter by status: active, healing, resolved, chronic.
             limit: Max records to return.
             skip: Pagination offset.
+            patient_id: Only this patient's records (see
+                list_accessible_patients); default: the active patient.
         """
-        return api("get", "injuries/", status=status, limit=limit, skip=skip)
+        return api(
+            "get",
+            "injuries/",
+            status=status,
+            limit=limit,
+            skip=skip,
+            patient_id=patient_id,
+        )
 
     @server.tool()
-    def list_imaging_studies(limit: int = 50, skip: int = 0):
+    def list_imaging_studies(
+        limit: int = 50,
+        skip: int = 0,
+        patient_id: Optional[int] = None,
+    ):
         """List imaging studies (X-ray, CT, MRI, ultrasound reports), newest first.
 
         Args:
             limit: Max records to return.
             skip: Pagination offset.
+            patient_id: Only this patient's records (see
+                list_accessible_patients); default: the active patient.
         """
-        return api("get", "imaging-studies/", limit=limit, skip=skip)
+        return api(
+            "get",
+            "imaging-studies/",
+            limit=limit,
+            skip=skip,
+            patient_id=patient_id,
+        )
 
     # ------------------------------------------------------------------ #
     # Write tools (only when MCP_ALLOW_WRITE=true)
