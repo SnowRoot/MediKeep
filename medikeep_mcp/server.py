@@ -74,7 +74,10 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
             "tools for one record type. List tools return {items, count, "
             "has_more}: when has_more is true the list was truncated, so "
             "call the tool again with a larger skip (and/or limit) to get "
-            "the next page. get_patient_profile returns the "
+            "the next page. Measured lab values are components, not lab "
+            "results: use get_lab_components for one result's values or "
+            "search_lab_components to find a measurement by name. "
+            "get_patient_profile returns the "
             "active patient (the one whose records the read tools return) "
             "and its patient_id, which write tools need; use "
             "list_accessible_patients to see other patients the user "
@@ -376,12 +379,67 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
         """Get one lab result by its ID, including its attached files.
 
         Use it to inspect a test or panel in full — the list tool omits
-        attached files and returns only summary fields.
+        attached files and returns only summary fields. The measured
+        values themselves live in the result's components: call
+        get_lab_components for them.
 
         Args:
             lab_result_id: The lab result's ID (see list_lab_results).
         """
         return api("get", f"lab-results/{lab_result_id}")
+
+    @server.tool()
+    def get_lab_components(lab_result_id: int, limit: int = 200, skip: int = 0):
+        """Get the individual measured values of a lab result (its components).
+
+        This is where the actual numbers live: each lab result (e.g. a
+        "Complete blood count" panel) holds components such as Hemoglobin,
+        Glucose, or serum iron, each with its value, unit, and reference
+        range. The lab result record itself usually has value=null.
+
+        Args:
+            lab_result_id: The lab result's ID (see list_lab_results).
+            limit: Max components to return (1-1000).
+            skip: Pagination offset.
+        """
+        return api(
+            "get",
+            f"lab-test-components/lab-result/{lab_result_id}/components",
+            limit=limit,
+            skip=skip,
+        )
+
+    @server.tool()
+    def search_lab_components(
+        query: str,
+        category: Optional[str] = None,
+        status: Optional[str] = None,
+        limit: int = 100,
+        skip: int = 0,
+    ):
+        """Search measured lab values by test name, abbreviation, or code.
+
+        Use it to find specific measurements (e.g. "iron", "ferrytyna",
+        "HbA1c") across all of the patient's lab results. Each match
+        includes the value, unit, reference range, and the parent
+        lab_result_id for context.
+
+        Args:
+            query: Search text (test name, abbreviation, or test code).
+            category: Only components in this category.
+            status: Only components with this status (e.g. "abnormal").
+            limit: Max components to return (1-1000).
+            skip: Pagination offset.
+        """
+        return api(
+            "get",
+            "lab-test-components/components/search",
+            q=query,
+            category=category,
+            status=status,
+            limit=limit,
+            skip=skip,
+        )
 
     @server.tool()
     def list_vitals(
