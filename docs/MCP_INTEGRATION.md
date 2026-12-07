@@ -43,10 +43,12 @@ endpoints as LLM tools — no changes to the MediKeep app itself.
 | `list_procedures` | Procedures, filterable by status |
 | `list_treatments` | Treatments, filterable by condition/status |
 | `list_encounters` | Clinical encounters/visits |
+| `list_practitioners` | The account's doctors/specialists/clinics (user-level, no `patient_id`) |
 | `list_lab_results` / `get_lab_result` | Lab tests and panels; the detail tool includes attached files |
 | `get_lab_components` / `search_lab_components` | The measured values inside lab results (e.g. hemoglobin, serum iron) with units and reference ranges; search finds a measurement across all results |
 | `list_vitals` | BP, heart rate, temperature, weight, SpO2, glucose, ... |
-| `list_symptoms` | Symptom definitions (episodes are occurrences) |
+| `list_symptoms` | Symptom definitions |
+| `list_symptom_occurrences` | The episode history of one symptom (when, severity, duration, triggers) |
 | `list_injuries` | Injuries, filterable by status |
 | `list_imaging_studies` | X-ray/CT/MRI/ultrasound studies |
 

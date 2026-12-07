@@ -432,6 +432,34 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
         )
 
     @server.tool()
+    def list_practitioners(
+        specialty_id: Optional[int] = None,
+        practice_id: Optional[int] = None,
+        limit: int = 50,
+        skip: int = 0,
+    ):
+        """List the user's practitioners (doctors, specialists, clinics) —
+        the contacts referenced by lab results, encounters and treatments.
+
+        User-level data (the account's contact list), not per-patient, so
+        it takes no patient_id.
+
+        Args:
+            specialty_id: Only practitioners in this medical specialty.
+            practice_id: Only practitioners at this practice/clinic.
+            limit: Max records to return.
+            skip: Pagination offset.
+        """
+        return api(
+            "get",
+            "practitioners/",
+            specialty_id=specialty_id,
+            practice_id=practice_id,
+            limit=limit,
+            skip=skip,
+        )
+
+    @server.tool()
     def list_lab_results(
         limit: int = 50,
         skip: int = 0,
@@ -589,6 +617,30 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
             limit=limit,
             skip=skip,
             patient_id=patient_id,
+        )
+
+    @server.tool()
+    def list_symptom_occurrences(
+        symptom_id: int,
+        limit: int = 100,
+        skip: int = 0,
+    ):
+        """List the episodes (occurrences) of one symptom: when it flared
+        up, severity, duration, and triggers.
+
+        list_symptoms returns the symptom definitions; the actual episode
+        history — what a medical review usually needs — lives here.
+
+        Args:
+            symptom_id: The symptom's ID (see list_symptoms).
+            limit: Max records to return.
+            skip: Pagination offset.
+        """
+        return api(
+            "get",
+            f"symptoms/{symptom_id}/occurrences",
+            limit=limit,
+            skip=skip,
         )
 
     @server.tool()
