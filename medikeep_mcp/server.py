@@ -71,7 +71,10 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
         instructions=(
             "Tools for the user's medical records stored in MediKeep. "
             "Use search_records to find records across types, or the list_* "
-            "tools for one record type. get_patient_profile returns the "
+            "tools for one record type. List tools return {items, count, "
+            "has_more}: when has_more is true the list was truncated, so "
+            "call the tool again with a larger skip (and/or limit) to get "
+            "the next page. get_patient_profile returns the "
             "active patient (the one whose records the read tools return) "
             "and its patient_id, which write tools need; use "
             "list_accessible_patients to see other patients the user "
@@ -88,13 +91,32 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
         renders list/tuple tool results as a sequence of content blocks — an
         empty array would produce *no* content at all. Array bodies are
         wrapped in an object so every tool returns structured JSON.
+
+        The list endpoints paginate with skip/limit and report no total
+        count, so a full page silently hides any remaining records. The
+        wrapper therefore adds a ``has_more`` flag: when as many records
+        came back as the requested limit, the list may continue past this
+        window and a ``hint`` tells the caller how to fetch the next page.
         """
         try:
             result = getattr(client, method)(path, **kwargs)
         except MediKeepError as exc:
             raise ToolError(str(exc)) from exc
         if isinstance(result, list):
-            return {"items": result, "count": len(result)}
+            payload: dict[str, Any] = {"items": result, "count": len(result)}
+            limit = kwargs.get("limit")
+            if isinstance(limit, int) and limit > 0:
+                if len(result) >= limit:
+                    next_skip = int(kwargs.get("skip") or 0) + len(result)
+                    payload["has_more"] = True
+                    payload["hint"] = (
+                        f"Results were truncated at limit={limit}; more records "
+                        f"may exist. Call the same tool again with skip={next_skip} "
+                        "(and/or a larger limit) to fetch the next page."
+                    )
+                else:
+                    payload["has_more"] = False
+            return payload
         return result
 
     # ------------------------------------------------------------------ #
@@ -348,6 +370,18 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
             skip: Pagination offset.
         """
         return api("get", "lab-results/", limit=limit, skip=skip)
+
+    @server.tool()
+    def get_lab_result(lab_result_id: int):
+        """Get one lab result by its ID, including its attached files.
+
+        Use it to inspect a test or panel in full — the list tool omits
+        attached files and returns only summary fields.
+
+        Args:
+            lab_result_id: The lab result's ID (see list_lab_results).
+        """
+        return api("get", f"lab-results/{lab_result_id}")
 
     @server.tool()
     def list_vitals(

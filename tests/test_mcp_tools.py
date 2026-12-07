@@ -60,6 +60,7 @@ READ_TOOL_NAMES = {
     "list_treatments",
     "list_encounters",
     "list_lab_results",
+    "get_lab_result",
     "list_vitals",
     "list_symptoms",
     "list_injuries",
@@ -553,7 +554,8 @@ class TestToolBehavior:
 
         # Bare JSON arrays from list endpoints are wrapped so the MCP SDK
         # renders structured content (an empty list would be no content).
-        assert result == {"items": [], "count": 0}
+        # An empty page is shorter than the limit, so has_more is False.
+        assert result == {"items": [], "count": 0, "has_more": False}
 
         params = captured["params"]
         assert "name" not in params
@@ -570,7 +572,46 @@ class TestToolBehavior:
         transport = MockTransport(handle)
         tm = build_tools(make_client(transport))
         result = tm.get_tool("list_medications").fn()
-        assert result == {"items": [{"id": 1}, {"id": 2}], "count": 2}
+        # 2 records < the default limit of 50: the list is complete.
+        assert result == {"items": [{"id": 1}, {"id": 2}], "count": 2, "has_more": False}
+
+    def test_list_tool_flags_has_more_when_page_is_full(self):
+        # The API returns bare arrays without a total count, so a full page
+        # is the only truncation signal: the wrapper must flag it and tell
+        # the caller how to fetch the next page.
+        def handle(request: httpx.Request) -> httpx.Response:
+            if request.method == "POST" and request.url.path == LOGIN_PATH:
+                return httpx.Response(200, json={"access_token": fresh_token()})
+            assert request.url.params["limit"] == "10"
+            assert request.url.params["skip"] == "20"
+            return httpx.Response(
+                200, json=[{"id": i} for i in range(10)]  # exactly limit items
+            )
+
+        transport = MockTransport(handle)
+        tm = build_tools(make_client(transport))
+        result = tm.get_tool("list_medications").fn(limit=10, skip=20)
+        assert result["count"] == 10
+        assert result["has_more"] is True
+        assert "skip=30" in result["hint"]  # 20 + 10: next page offset
+        assert "limit=10" in result["hint"]
+
+    def test_get_lab_result_builds_detail_path(self):
+        captured: dict[str, Any] = {}
+
+        def handle(request: httpx.Request) -> httpx.Response:
+            if request.method == "POST" and request.url.path == LOGIN_PATH:
+                return httpx.Response(200, json={"access_token": fresh_token()})
+            captured["path"] = request.url.path
+            return httpx.Response(
+                200, json={"id": 7, "test_name": "CBC", "files": [{"id": 1}]}
+            )
+
+        transport = MockTransport(handle)
+        tm = build_tools(make_client(transport))
+        result = tm.get_tool("get_lab_result").fn(lab_result_id=7)
+        assert result["id"] == 7
+        assert captured["path"] == f"{API_PREFIX}/lab-results/7"
 
     def test_get_patient_profile_uses_active_patient(self):
         active = {"id": 2, "first_name": "Grzegorz"}
@@ -677,7 +718,7 @@ class TestToolBehavior:
         transport = MockTransport(handle)
         tm = build_tools(make_client(transport))
         result = tm.get_tool("get_recent_activity").fn(limit=10)
-        assert result == {"items": feed, "count": 1}
+        assert result == {"items": feed, "count": 1, "has_more": False}
 
     def test_get_recent_activity_without_active_patient(self):
         def handle(request: httpx.Request) -> httpx.Response:
@@ -693,7 +734,11 @@ class TestToolBehavior:
 
         transport = MockTransport(handle)
         tm = build_tools(make_client(transport))
-        assert tm.get_tool("get_recent_activity").fn() == {"items": [], "count": 0}
+        assert tm.get_tool("get_recent_activity").fn() == {
+            "items": [],
+            "count": 0,
+            "has_more": False,
+        }
 
     def test_get_recent_activity_clamps_limit_to_endpoint_max(self):
         def handle(request: httpx.Request) -> httpx.Response:
@@ -711,6 +756,7 @@ class TestToolBehavior:
         assert tm.get_tool("get_recent_activity").fn(limit=100) == {
             "items": [],
             "count": 0,
+            "has_more": False,
         }
 
     def test_add_medication_posts_json_body(self):
