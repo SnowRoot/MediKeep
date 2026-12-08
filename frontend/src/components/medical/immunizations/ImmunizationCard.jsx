@@ -2,6 +2,7 @@ import { Text } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
 import BaseMedicalCard from '../base/BaseMedicalCard';
 import { useDateFormat } from '../../../hooks/useDateFormat';
+import { getVaccineDisplayName } from '../../../constants/vaccineLibrary';
 import { navigateToEntity } from '../../../utils/linkNavigation';
 import logger from '../../../services/logger';
 
@@ -18,7 +19,7 @@ const ImmunizationCard = ({
   disableActionsTooltip,
   onError,
 }) => {
-  const { t } = useTranslation(['medical', 'common', 'shared']);
+  const { t, i18n } = useTranslation(['medical', 'common', 'shared']);
   const { formatLongDate } = useDateFormat();
 
   const handleError = error => {
@@ -161,7 +162,7 @@ const ImmunizationCard = ({
 
     return (
       <BaseMedicalCard
-        title={immunization.vaccine_name}
+        title={getVaccineDisplayName(immunization.vaccine_name, i18n.language)}
         subtitle={
           immunization.vaccine_trade_name
             ? `${getImmunizationIcon(immunization.vaccine_name)} ${immunization.vaccine_trade_name}`

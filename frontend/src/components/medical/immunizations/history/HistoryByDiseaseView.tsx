@@ -3,6 +3,10 @@ import { useMemo } from 'react';
 import type { KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import {
+  getDiseaseDisplayName,
+  getVaccineDisplayName,
+} from '../../../../constants/vaccineLibrary';
 import { useDateFormat } from '../../../../hooks/useDateFormat';
 import type { ImmunizationHistoryItem } from './types';
 import { getDoseNumber, groupItemsByDisease } from './utils';
@@ -29,6 +33,7 @@ const HistoryItemRow = ({
   formattedDate,
   onActivate,
 }: RowProps) => {
+  const { i18n } = useTranslation();
   const clickable = Boolean(onActivate);
   const handleKey = (e: KeyboardEvent<HTMLDivElement>) => {
     if (!onActivate) return;
@@ -51,7 +56,9 @@ const HistoryItemRow = ({
         <Text size="sm" c="dimmed" style={{ minWidth: 100 }}>
           {formattedDate}
         </Text>
-        <Text size="sm">{item.vaccine_name}</Text>
+        <Text size="sm">
+          {getVaccineDisplayName(item.vaccine_name, i18n.language)}
+        </Text>
       </Group>
       {doseLabel && (
         <Text size="sm" c="dimmed">
@@ -68,7 +75,7 @@ const HistoryByDiseaseView = ({
   onItemClick,
   onLinkClick,
 }: Props) => {
-  const { t } = useTranslation(['medical']);
+  const { t, i18n } = useTranslation(['medical']);
   const { formatDate } = useDateFormat();
 
   const grouped = useMemo(
@@ -115,7 +122,9 @@ const HistoryByDiseaseView = ({
         <Accordion.Item key={disease} value={disease}>
           <Accordion.Control>
             <Group justify="space-between" wrap="nowrap">
-              <Text fw={600}>{disease}</Text>
+              <Text fw={600}>
+                {getDiseaseDisplayName(disease, i18n.language)}
+              </Text>
               <Badge variant="light" color="blue">
                 {dosesBadge(diseaseItems.length)}
               </Badge>

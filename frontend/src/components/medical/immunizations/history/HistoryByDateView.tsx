@@ -2,6 +2,10 @@ import { Badge, Card, Group, Stack, Text, UnstyledButton } from '@mantine/core';
 import { IconLink } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 
+import {
+  getComponentDisplayName,
+  getVaccineDisplayName,
+} from '../../../../constants/vaccineLibrary';
 import { useDateFormat } from '../../../../hooks/useDateFormat';
 import type { ImmunizationHistoryItem } from './types';
 import { getDoseNumber } from './utils';
@@ -13,7 +17,7 @@ interface Props {
 }
 
 const HistoryByDateView = ({ items, onItemClick, onLinkClick }: Props) => {
-  const { t } = useTranslation(['medical']);
+  const { t, i18n } = useTranslation(['medical']);
   const { formatDate } = useDateFormat();
 
   return (
@@ -33,9 +37,13 @@ const HistoryByDateView = ({ items, onItemClick, onLinkClick }: Props) => {
         }
         const subline = subParts.filter(Boolean).join(' · ');
 
+        const localVaccineName = getVaccineDisplayName(
+          item.vaccine_name,
+          i18n.language
+        );
         const displayName = item.vaccine_trade_name
-          ? `${item.vaccine_name} (${item.vaccine_trade_name})`
-          : item.vaccine_name;
+          ? `${localVaccineName} (${item.vaccine_trade_name})`
+          : localVaccineName;
 
         const clickable = Boolean(onItemClick);
         return (
@@ -78,7 +86,7 @@ const HistoryByDateView = ({ items, onItemClick, onLinkClick }: Props) => {
                         color="blue"
                         size="sm"
                       >
-                        {component}
+                        {getComponentDisplayName(component, i18n.language)}
                       </Badge>
                     ))}
                   </Group>

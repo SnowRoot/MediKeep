@@ -8,6 +8,8 @@ import {
   getVaccineByName,
   getMatchedCommonName,
   extractVaccineName,
+  getVaccineDisplayName,
+  getComponentDisplayName,
 } from '../../constants/vaccineLibrary';
 
 const MantineImmunizationForm = ({
@@ -19,7 +21,7 @@ const MantineImmunizationForm = ({
   onSubmit,
   editingImmunization = null,
 }) => {
-  const { t } = useTranslation(['medical', 'shared']);
+  const { t, i18n } = useTranslation(['medical', 'shared']);
 
   const setField = useCallback(
     (name, value) => onInputChange({ target: { name, value } }),
@@ -114,9 +116,28 @@ const MantineImmunizationForm = ({
             const entry = getVaccineByName(canonical);
             const matched = getMatchedCommonName(canonical, typedQuery);
             const isCombined = entry?.is_combined && entry?.components?.length;
+            // Localized-name hint (e.g. Polish) shown under the English
+            // option when it differs. option.value stays the English display
+            // string — the save contract round-trips through
+            // extractVaccineName, so only the hint is localized.
+            const localName = getVaccineDisplayName(canonical, i18n.language);
+            const showLocalName =
+              localName && localName !== option.value && localName !== canonical;
+            const localizedComponents = isCombined
+              ? entry.components
+                  .map(component =>
+                    getComponentDisplayName(component, i18n.language)
+                  )
+                  .join(', ')
+              : '';
             return (
               <Stack gap={0}>
                 <Text size="sm">{option.value}</Text>
+                {showLocalName && (
+                  <Text size="xs" c="dimmed">
+                    {localName}
+                  </Text>
+                )}
                 {matched && (
                   <Text size="xs" c="dimmed">
                     {t(
@@ -131,7 +152,7 @@ const MantineImmunizationForm = ({
                     {t(
                       'medical:immunizations.vaccineName.combinedHint',
                       'Combined vaccine — components: {{components}}',
-                      { components: entry.components.join(', ') }
+                      { components: localizedComponents }
                     )}
                   </Text>
                 )}
@@ -147,6 +168,7 @@ const MantineImmunizationForm = ({
     },
     [
       t,
+      i18n.language,
       vaccineOptions,
       formData?.vaccine_name,
       setField,

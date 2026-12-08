@@ -11,6 +11,8 @@ from pathlib import Path
 
 import pytest
 
+from app.schemas.user_preferences import SUPPORTED_LANGUAGES
+
 
 LIBRARY_FILE = (
     Path(__file__).resolve().parents[2] / "shared" / "data" / "vaccine_library.json"
@@ -136,3 +138,69 @@ def test_polio_vaccines_share_one_disease_key(library):
             f"{v['vaccine_name']!r} touches polio but lacks 'Polio' in "
             f"disease_keys: {v.get('disease_keys')}"
         )
+
+
+# ---------------------------------------------------------------------------
+# Localization maps (library v1.6.0+: top-level disease_names /
+# component_names / category_names plus a per-vaccine `names` map). Display
+# only — the resolvers in app.services.vaccine_localization and
+# frontend/src/constants/vaccineLibrary.ts rely on the shape below.
+# ---------------------------------------------------------------------------
+
+
+def _iter_locale_maps(library):
+    """Yield (description, locale_map) for every locale->string map present."""
+    for field in ("disease_names", "component_names", "category_names"):
+        for key, locale_map in (library.get(field) or {}).items():
+            yield f"{field}[{key!r}]", locale_map
+    for vaccine in library["vaccines"]:
+        if vaccine.get("names") is not None:
+            yield f"names[{vaccine['vaccine_name']!r}]", vaccine["names"]
+
+
+def test_localization_locale_keys_are_supported_and_never_english(library):
+    """Locale keys must be app-supported language codes, and 'en' is never
+    stored — English is the canonical fallback source, not a translation."""
+    bad = [
+        (where, locale)
+        for where, locale_map in _iter_locale_maps(library)
+        for locale in locale_map
+        if locale not in SUPPORTED_LANGUAGES or locale == "en"
+    ]
+    assert not bad, (
+        "Invalid locale keys (must be non-'en' SUPPORTED_LANGUAGES codes):\n"
+        + "\n".join(f"  {where}: {locale!r}" for where, locale in bad)
+    )
+
+
+def test_localization_values_are_non_empty_strings(library):
+    bad = [
+        (where, locale, value)
+        for where, locale_map in _iter_locale_maps(library)
+        for locale, value in locale_map.items()
+        if not isinstance(value, str) or not value.strip()
+    ]
+    assert not bad, (
+        "Localization values must be non-empty strings:\n"
+        + "\n".join(f"  {where}[{locale!r}]: {value!r}" for where, locale, value in bad)
+    )
+
+
+def test_disease_name_keys_exist_in_disease_keys(library):
+    """A disease_names key no vaccine declares would be dead data — or, worse,
+    a typo that silently leaves a disease group untranslated."""
+    known = {k for v in library["vaccines"] for k in (v.get("disease_keys") or [])}
+    unknown = sorted(set(library.get("disease_names") or {}) - known)
+    assert not unknown, f"disease_names keys used by no vaccine: {unknown}"
+
+
+def test_component_name_keys_exist_in_components(library):
+    known = {c for v in library["vaccines"] for c in (v.get("components") or [])}
+    unknown = sorted(set(library.get("component_names") or {}) - known)
+    assert not unknown, f"component_names keys used by no vaccine: {unknown}"
+
+
+def test_category_name_keys_exist(library):
+    known = {v["category"] for v in library["vaccines"]}
+    unknown = sorted(set(library.get("category_names") or {}) - known)
+    assert not unknown, f"category_names keys used by no vaccine: {unknown}"

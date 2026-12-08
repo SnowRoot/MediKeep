@@ -20,6 +20,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useDateFormat } from '../../../hooks/useDateFormat';
 import { useTagColors } from '../../../hooks/useTagColors';
+import { getVaccineDisplayName } from '../../../constants/vaccineLibrary';
 import { navigateToEntity } from '../../../utils/linkNavigation';
 import { ClickableTagBadge } from '../../common/ClickableTagBadge';
 import DocumentManagerWithProgress from '../../shared/DocumentManagerWithProgress';
@@ -37,7 +38,7 @@ const ImmunizationViewModal = ({
   disableEdit = false,
   disableEditTooltip,
 }) => {
-  const { t } = useTranslation(['common', 'shared']);
+  const { t, i18n } = useTranslation(['common', 'shared']);
   const { formatDate } = useDateFormat();
   const { getTagColor } = useTagColors();
   const [activeTab, setActiveTab] = useState('overview');
@@ -96,7 +97,7 @@ const ImmunizationViewModal = ({
           <Group justify="space-between" align="center">
             <div>
               <Title order={3} mb="xs">
-                {immunization.vaccine_name}
+                {getVaccineDisplayName(immunization.vaccine_name, i18n.language)}
               </Title>
               <Group gap="xs">
                 {immunization.manufacturer && (
@@ -167,7 +168,12 @@ const ImmunizationViewModal = ({
                       <Text fw={500} size="sm" c="dimmed">
                         {t('shared:fields.vaccineName', 'Vaccine Name')}
                       </Text>
-                      <Text size="sm">{immunization.vaccine_name}</Text>
+                      <Text size="sm">
+                        {getVaccineDisplayName(
+                          immunization.vaccine_name,
+                          i18n.language
+                        )}
+                      </Text>
                     </Stack>
                     <Stack gap="xs">
                       <Text fw={500} size="sm" c="dimmed">
