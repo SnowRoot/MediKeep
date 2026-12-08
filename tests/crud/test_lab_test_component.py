@@ -362,6 +362,84 @@ class TestLabTestComponentCRUD:
 
         assert len(results) == 2
 
+    def test_search_components_ignores_diacritics(self, db_session: Session, test_lab_result):
+        """Queries without Polish diacritics must match names that have them.
+
+        Regression test for the MCP search bug: q="zelazo" returned nothing
+        because SQL ILIKE compares code points ("Żelazo" != "Zelazo").
+        """
+        components_data = [
+            LabTestComponentCreate(
+                lab_result_id=test_lab_result.id,
+                test_name="Żelazo w surowicy",
+                abbreviation="Fe",
+                value=179,
+                unit="µg/dL",
+                category="chemistry",
+            ),
+            LabTestComponentCreate(
+                lab_result_id=test_lab_result.id,
+                test_name="Ferrytyna",
+                value=75.1,
+                unit="ng/mL",
+                category="chemistry",
+            ),
+            LabTestComponentCreate(
+                lab_result_id=test_lab_result.id,
+                test_name="Sodium",
+                value=140,
+                unit="mmol/L",
+                category="chemistry",
+            ),
+        ]
+
+        for comp_data in components_data:
+            lab_test_component_crud.create(db_session, obj_in=comp_data)
+
+        # No diacritics in the query — must still find "Żelazo w surowicy"
+        results = lab_test_component_crud.search_components(
+            db_session, query_text="zelazo"
+        )
+        assert [c.test_name for c in results] == ["Żelazo w surowicy"]
+
+        # Mixed case + missing diacritics
+        results = lab_test_component_crud.search_components(
+            db_session, query_text="FERRYTYNA"
+        )
+        assert [c.test_name for c in results] == ["Ferrytyna"]
+
+        # Plain ASCII query still works
+        results = lab_test_component_crud.search_components(
+            db_session, query_text="sodium"
+        )
+        assert [c.test_name for c in results] == ["Sodium"]
+
+        # No match stays empty
+        results = lab_test_component_crud.search_components(
+            db_session, query_text="hemoglobina"
+        )
+        assert results == []
+
+    def test_search_components_diacritics_in_query_matches_plain_name(
+        self, db_session: Session, test_lab_result
+    ):
+        """The reverse direction: diacritic query matches diacritic-free names."""
+        lab_test_component_crud.create(
+            db_session,
+            obj_in=LabTestComponentCreate(
+                lab_result_id=test_lab_result.id,
+                test_name="Glucose",
+                value=95,
+                unit="mg/dL",
+            ),
+        )
+
+        results = lab_test_component_crud.search_components(
+            db_session, query_text="głucose"
+        )
+
+        assert [c.test_name for c in results] == ["Glucose"]
+
     def test_bulk_create(self, db_session: Session, test_lab_result):
         """Test bulk creating components."""
         components = [

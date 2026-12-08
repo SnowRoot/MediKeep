@@ -12,6 +12,7 @@ from app.schemas.lab_test_component import (
     LabTestComponentCreate,
     LabTestComponentUpdate,
 )
+from app.utils.text_normalization import normalize_search_text
 
 
 @dataclass
@@ -267,17 +268,16 @@ class CRUDLabTestComponent(
         skip: int = 0,
         limit: int = 100,
     ) -> List[LabTestComponent]:
-        """Search test components by name, abbreviation, or test code"""
-        # Escape SQL wildcards to prevent DoS via slow queries
-        escaped_query = query_text.replace("%", r"\%").replace("_", r"\_")
+        """Search test components by name, abbreviation, or test code.
 
-        search_filter = or_(
-            self.model.test_name.ilike(f"%{escaped_query}%", escape="\\"),
-            self.model.abbreviation.ilike(f"%{escaped_query}%", escape="\\"),
-            self.model.test_code.ilike(f"%{escaped_query}%", escape="\\"),
-        )
-
-        query_obj = db.query(self.model).filter(search_filter)
+        Matching is case- and diacritic-insensitive: "zelazo" finds
+        "Żelazo w surowicy". SQL ILIKE compares code points, so it cannot match
+        queries typed without Polish diacritics; candidates are therefore
+        filtered in Python on normalized text. Component counts per patient are
+        small, so fetching the (already patient-scoped) candidate set is cheap
+        and keeps behavior identical across SQLite and PostgreSQL.
+        """
+        query_obj = db.query(self.model)
 
         if lab_result_id:
             query_obj = query_obj.filter(self.model.lab_result_id == lab_result_id)
@@ -296,12 +296,20 @@ class CRUDLabTestComponent(
         if status:
             query_obj = query_obj.filter(self.model.status == status.lower())
 
-        return (
-            query_obj.order_by(self.model.test_name.asc())
-            .offset(skip)
-            .limit(limit)
-            .all()
-        )
+        candidates = query_obj.all()
+
+        needle = normalize_search_text(query_text)
+        if needle:
+            candidates = [
+                component
+                for component in candidates
+                if needle in normalize_search_text(component.test_name or "")
+                or needle in normalize_search_text(component.abbreviation or "")
+                or needle in normalize_search_text(component.test_code or "")
+            ]
+
+        candidates.sort(key=lambda component: component.test_name or "")
+        return candidates[skip : skip + limit]
 
     def get_by_patient_and_test_name(
         self,
