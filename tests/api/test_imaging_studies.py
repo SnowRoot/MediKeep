@@ -12,11 +12,12 @@ from app.core.config import settings
 from app.crud.activity_log import activity_log as activity_log_crud
 from app.crud.patient import patient as patient_crud
 from app.models.activity_log import EntityType
-from app.models.clinical import Encounter
+from app.models.associations import ImagingStudyProcedure
 from app.models.imaging import ImagingInstance, ImagingSeries, ImagingStudy
 from app.models.procedures import Procedure
 from app.models.sharing import PatientShare
 from app.services.imaging_storage import study_directory
+from tests.utils.dicom import dicom_bytes
 from tests.utils.user import (
     create_random_user,
     create_test_user_with_patient,
@@ -297,6 +298,79 @@ class TestSeriesAndFiles:
         assert response.status_code == 404
 
 
+class TestInstanceTags:
+    @pytest.fixture
+    def instance(self, study):
+        instance = study.series[0].instances[0]
+        Path(instance.file_path).write_bytes(dicom_bytes(modality="MR"))
+        return instance
+
+    def test_returns_header_tags(self, client, study, instance, authenticated_headers):
+        response = client.get(
+            f"{URL}{study.id}/instances/{instance.id}/tags",
+            headers=authenticated_headers,
+        )
+
+        assert response.status_code == 200
+        assert response.headers["cache-control"] == "private, no-store"
+        body = response.json()
+        assert body["truncated"] is False
+        modality = next(t for t in body["tags"] if t["keyword"] == "Modality")
+        assert modality["value"] == "MR"
+        assert not any(t["keyword"] == "PixelData" for t in body["tags"])
+
+    def test_unreadable_file_returns_400(self, client, study, authenticated_headers):
+        instance = study.series[0].instances[0]
+        Path(instance.file_path).write_bytes(b"not dicom")
+
+        response = client.get(
+            f"{URL}{study.id}/instances/{instance.id}/tags",
+            headers=authenticated_headers,
+        )
+
+        assert response.status_code == 400
+
+    def test_requires_access(self, client, db_session, study, instance):
+        _, _, other_headers = _user_with_patient(db_session)
+
+        response = client.get(
+            f"{URL}{study.id}/instances/{instance.id}/tags", headers=other_headers
+        )
+
+        assert response.status_code == 404
+
+    def test_instance_of_another_study_returns_404(
+        self, client, db_session, patient_id, study, authenticated_headers
+    ):
+        other = _make_study(db_session, patient_id, "9.9", series_specs=((1, 1),))
+
+        response = client.get(
+            f"{URL}{study.id}/instances/{other.series[0].instances[0].id}/tags",
+            headers=authenticated_headers,
+        )
+
+        assert response.status_code == 404
+
+    def test_tag_reads_are_logged_apart_from_file_reads(
+        self, client, study, instance, authenticated_headers, monkeypatch
+    ):
+        logged = []
+        monkeypatch.setattr(
+            imaging_endpoints,
+            "log_data_access",
+            lambda *args, **kwargs: logged.append(args[4]),
+        )
+
+        for _ in range(2):
+            for kind in ("file", "tags"):
+                client.get(
+                    f"{URL}{study.id}/instances/{instance.id}/{kind}",
+                    headers=authenticated_headers,
+                )
+
+        assert logged == ["ImagingInstanceFile", "ImagingInstanceTags"]
+
+
 class TestUpdateImagingStudy:
     def test_update_editable_fields_only(self, client, study, authenticated_headers):
         response = client.put(
@@ -331,50 +405,24 @@ class TestUpdateImagingStudy:
         )
         assert any(log.action == "updated" for log in logs)
 
-    def test_link_own_procedure_and_encounter(
+    def test_link_fields_are_no_longer_set_on_the_study(
         self, client, db_session, patient_id, study, authenticated_headers
     ):
         procedure = Procedure(
             procedure_name="CT scan", date=date(2026, 5, 1), patient_id=patient_id
         )
-        encounter = Encounter(
-            reason="Cough", date=date(2026, 4, 30), patient_id=patient_id
-        )
-        db_session.add_all([procedure, encounter])
+        db_session.add(procedure)
         db_session.commit()
 
         response = client.put(
             f"{URL}{study.id}",
-            json={"procedure_id": procedure.id, "encounter_id": encounter.id},
+            json={"procedure_id": procedure.id, "notes": "n"},
             headers=authenticated_headers,
         )
 
         assert response.status_code == 200, response.text
-        assert response.json()["procedure_id"] == procedure.id
-        assert response.json()["encounter_id"] == encounter.id
-
-    @pytest.mark.parametrize("field", ["procedure_id", "encounter_id"])
-    def test_link_to_other_patients_record_is_rejected(
-        self, client, db_session, study, authenticated_headers, field
-    ):
-        _, other_patient, _ = _user_with_patient(db_session)
-        record = (
-            Procedure(
-                procedure_name="X", date=date(2026, 1, 1), patient_id=other_patient.id
-            )
-            if field == "procedure_id"
-            else Encounter(
-                reason="X", date=date(2026, 1, 1), patient_id=other_patient.id
-            )
-        )
-        db_session.add(record)
-        db_session.commit()
-
-        response = client.put(
-            f"{URL}{study.id}", json={field: record.id}, headers=authenticated_headers
-        )
-
-        assert response.status_code == 400
+        assert "procedure_id" not in response.json()
+        assert db_session.query(ImagingStudyProcedure).count() == 0
 
     def test_title_is_set_trimmed_and_cleared(
         self, client, study, authenticated_headers

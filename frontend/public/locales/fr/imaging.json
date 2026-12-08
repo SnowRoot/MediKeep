@@ -22,14 +22,11 @@
     "images": "Images",
     "size": "Taille",
     "report": "Compte rendu",
-    "procedure": "Procédure",
-    "visit": "Visite",
     "practitioner": "Médecin"
   },
   "view": {
     "title": "Détails de l'examen d'imagerie",
     "fromFiles": "Issu des fichiers importés",
-    "linkedRecords": "Dossiers liés",
     "seriesList": "Séries",
     "seriesLoading": "Chargement des séries...",
     "seriesError": "La liste des séries n'a pas pu être chargée."
@@ -51,12 +48,45 @@
     "position": "Image {{current}} sur {{total}}",
     "slider": "Image",
     "controls": "Faites glisser pour régler la luminosité et le contraste, glisser avec le bouton droit pour zoomer, avec le bouton du milieu pour déplacer ; faites défiler ou utilisez les flèches pour parcourir les images.",
+    "measureControls": "Faites glisser pour mesurer ; pour un angle, cliquez une fois de plus pour placer le second côté. Cliquez sur une mesure pour la sélectionner et appuyez sur Suppr pour la retirer. Glisser avec le bouton droit pour zoomer, avec le bouton du milieu pour déplacer ; faites défiler ou utilisez les flèches pour parcourir les images. Les mesures ne sont pas enregistrées.",
     "presets": {
       "file": "Du fichier",
       "softTissue": "Tissus mous",
       "lung": "Poumon",
       "bone": "Os",
       "brain": "Cerveau"
+    },
+    "tools": {
+      "label": "Outils d'image",
+      "rotate": "Pivoter",
+      "flipHorizontal": "Retourner horizontalement",
+      "flipVertical": "Retourner verticalement",
+      "invert": "Inverser",
+      "play": "Lire",
+      "pause": "Pause",
+      "speed": "Vitesse de lecture",
+      "fps": "{{fps}} img/s",
+      "fullscreen": "Plein écran",
+      "exitFullscreen": "Quitter le plein écran",
+      "space": "Espace",
+      "windowLevel": "Luminosité et contraste",
+      "length": "Mesurer une longueur",
+      "angle": "Mesurer un angle",
+      "rectangle": "Mesurer une surface",
+      "clearMeasurements": "Effacer les mesures",
+      "tags": "Balises DICOM"
+    },
+    "tagPanel": {
+      "search": "Rechercher des balises",
+      "loading": "Chargement des balises...",
+      "loadError": "Les balises n'ont pas pu être chargées.",
+      "noMatches": "Aucune balise ne correspond à votre recherche.",
+      "truncated": "Cette image contient plus de balises ou d'éléments de séquence qu'il n'est possible d'afficher ; certains sont omis.",
+      "binary": "Données binaires, {{size}}",
+      "itemCount": "Éléments : {{count}}",
+      "item": "Élément {{number}}",
+      "privateTag": "Balise privée",
+      "unknownTag": "Balise inconnue"
     }
   },
   "form": {
@@ -67,12 +97,7 @@
     "nameHint": "Laissez vide pour utiliser le nom des fichiers importés.",
     "notesPlaceholder": "Vos notes sur cet examen",
     "reportPlaceholder": "Collez ici le compte rendu radiologique",
-    "selectProcedure": "Sélectionnez une procédure",
-    "selectVisit": "Sélectionnez une visite",
-    "selectPractitioner": "Sélectionnez un médecin",
-    "noMatches": "Aucun résultat",
-    "loadingOptions": "Chargement...",
-    "linksError": "Vos procédures et visites n'ont pas pu être chargées. Fermez puis rouvrez l'examen pour réessayer."
+    "selectPractitioner": "Sélectionnez un médecin"
   },
   "modalities": {
     "CT": "Scanner",
@@ -138,5 +163,17 @@
       "invalid_uid": "Identifiant non valide",
       "unsupported": "Format d'image non pris en charge"
     }
+  },
+  "convert": {
+    "title": "Créer un examen d'imagerie",
+    "intro": "Les images de {{name}} seront ajoutées aux examens d'imagerie.",
+    "introLinked": "Les images de {{name}} seront ajoutées aux examens d'imagerie et liées à cet enregistrement.",
+    "removeAttachment": "Supprimer la pièce jointe une fois ses images importées",
+    "start": "Importer les images",
+    "fetching": "Préparation du fichier...",
+    "removing": "Suppression de la pièce jointe...",
+    "removed": "La pièce jointe a été supprimée.",
+    "removeFailed": "Les images ont été importées, mais la pièce jointe n'a pas pu être supprimée. Vous pouvez la supprimer depuis l'enregistrement.",
+    "keptFailed": "Certains fichiers de la pièce jointe n'ont pas pu être importés, elle a donc été conservée."
   }
 }

@@ -373,5 +373,10 @@
     "unnamedField": "ช่องข้อมูล",
     "popupTitle": "ไม่สามารถบันทึกได้",
     "ok": "ตกลง"
+  },
+  "agent": {
+    "viaMcp": "ผ่าน MCP: {{token}}",
+    "viaMcpClient": "ผ่าน MCP: {{token}} ({{client}})",
+    "viaMcpUnknown": "ผ่าน MCP"
   }
 }

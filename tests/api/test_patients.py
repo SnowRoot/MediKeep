@@ -269,10 +269,17 @@ class TestPatientEndpoints:
             "action",
             "description",
             "timestamp",
+            "actor_type",
+            "agent_token_name",
+            "agent_client",
         }
         assert item["model_name"] == "Medication"
         assert item["action"] == "created"
         assert "Aspirin" in item["description"]
+        # A human action carries no agent attribution
+        assert item["actor_type"] is None
+        assert item["agent_token_name"] is None
+        assert item["agent_client"] is None
 
     def test_patient_data_privacy(self, client: TestClient, db_session: Session):
         """Test that users can only access their own patient data."""

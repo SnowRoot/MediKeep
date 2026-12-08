@@ -22,14 +22,11 @@
     "images": "Obrazy",
     "size": "Rozmiar",
     "report": "Opis badania",
-    "procedure": "Procedura",
-    "visit": "Wizyta",
     "practitioner": "Lekarz"
   },
   "view": {
     "title": "Szczegóły badania obrazowego",
     "fromFiles": "Z zaimportowanych plików",
-    "linkedRecords": "Powiązane rekordy",
     "seriesList": "Serie",
     "seriesLoading": "Wczytywanie serii...",
     "seriesError": "Nie udało się wczytać listy serii."
@@ -51,12 +48,45 @@
     "position": "Obraz {{current}} z {{total}}",
     "slider": "Obraz",
     "controls": "Przeciągnij, aby zmienić jasność i kontrast, przeciągnij prawym przyciskiem, aby powiększyć, środkowym, aby przesunąć; przewijaj lub używaj strzałek, aby przechodzić między obrazami.",
+    "measureControls": "Przeciągnij, aby zmierzyć; w przypadku kąta kliknij jeszcze raz, aby umieścić drugie ramię. Kliknij pomiar, aby go zaznaczyć, i naciśnij Delete, aby go usunąć. Przeciągnij prawym przyciskiem, aby powiększyć, środkowym, aby przesunąć; przewijaj lub używaj strzałek, aby przechodzić między obrazami. Pomiary nie są zapisywane.",
     "presets": {
       "file": "Z pliku",
       "softTissue": "Tkanki miękkie",
       "lung": "Płuca",
       "bone": "Kości",
       "brain": "Mózg"
+    },
+    "tools": {
+      "label": "Narzędzia obrazu",
+      "rotate": "Obróć",
+      "flipHorizontal": "Odbij w poziomie",
+      "flipVertical": "Odbij w pionie",
+      "invert": "Odwróć kolory",
+      "play": "Odtwórz",
+      "pause": "Wstrzymaj",
+      "speed": "Prędkość odtwarzania",
+      "fps": "{{fps}} kl./s",
+      "fullscreen": "Pełny ekran",
+      "exitFullscreen": "Zamknij pełny ekran",
+      "space": "Spacja",
+      "windowLevel": "Jasność i kontrast",
+      "length": "Zmierz długość",
+      "angle": "Zmierz kąt",
+      "rectangle": "Zmierz pole",
+      "clearMeasurements": "Wyczyść pomiary",
+      "tags": "Tagi DICOM"
+    },
+    "tagPanel": {
+      "search": "Szukaj tagów",
+      "loading": "Wczytywanie tagów...",
+      "loadError": "Nie udało się wczytać tagów.",
+      "noMatches": "Żaden tag nie pasuje do wyszukiwania.",
+      "truncated": "Ten obraz ma więcej tagów lub elementów sekwencji, niż można pokazać, więc niektóre pominięto.",
+      "binary": "Dane binarne, {{size}}",
+      "itemCount": "Elementy: {{count}}",
+      "item": "Element {{number}}",
+      "privateTag": "Tag prywatny",
+      "unknownTag": "Nieznany tag"
     }
   },
   "form": {
@@ -67,12 +97,7 @@
     "nameHint": "Pozostaw puste, aby użyć nazwy z zaimportowanych plików.",
     "notesPlaceholder": "Twoje notatki dotyczące tego badania",
     "reportPlaceholder": "Wklej tutaj opis radiologiczny",
-    "selectProcedure": "Wybierz procedurę",
-    "selectVisit": "Wybierz wizytę",
-    "selectPractitioner": "Wybierz lekarza",
-    "noMatches": "Brak wyników",
-    "loadingOptions": "Wczytywanie...",
-    "linksError": "Nie udało się wczytać twoich procedur i wizyt. Zamknij i ponownie otwórz badanie, aby spróbować jeszcze raz."
+    "selectPractitioner": "Wybierz lekarza"
   },
   "modalities": {
     "CT": "TK",
@@ -138,5 +163,17 @@
       "invalid_uid": "Nieprawidłowy identyfikator",
       "unsupported": "Nieobsługiwany format obrazu"
     }
+  },
+  "convert": {
+    "title": "Utwórz badanie obrazowe",
+    "intro": "Obrazy z {{name}} zostaną dodane do badań obrazowych.",
+    "introLinked": "Obrazy z {{name}} zostaną dodane do badań obrazowych i powiązane z tym wpisem.",
+    "removeAttachment": "Usuń załącznik po zaimportowaniu obrazów",
+    "start": "Importuj obrazy",
+    "fetching": "Przygotowywanie pliku...",
+    "removing": "Usuwanie załącznika...",
+    "removed": "Załącznik został usunięty.",
+    "removeFailed": "Obrazy zostały zaimportowane, ale nie udało się usunąć załącznika. Możesz go usunąć z wpisu.",
+    "keptFailed": "Nie udało się zaimportować niektórych plików z załącznika, więc został zachowany."
   }
 }

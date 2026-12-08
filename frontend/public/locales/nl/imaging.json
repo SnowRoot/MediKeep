@@ -22,14 +22,11 @@
     "images": "Beelden",
     "size": "Grootte",
     "report": "Verslag",
-    "procedure": "Ingreep",
-    "visit": "Bezoek",
     "practitioner": "Zorgverlener"
   },
   "view": {
     "title": "Details van beeldvormend onderzoek",
     "fromFiles": "Uit de geïmporteerde bestanden",
-    "linkedRecords": "Gekoppelde gegevens",
     "seriesList": "Series",
     "seriesLoading": "Series laden...",
     "seriesError": "De lijst met series kon niet worden geladen."
@@ -51,12 +48,45 @@
     "position": "Beeld {{current}} van {{total}}",
     "slider": "Beeld",
     "controls": "Sleep om helderheid en contrast aan te passen, sleep met rechts om te zoomen, met de middelste knop om te verschuiven; scroll of gebruik de pijltjestoetsen om door de beelden te gaan.",
+    "measureControls": "Sleep om te meten; klik bij een hoek nog een keer om het tweede been te plaatsen. Klik op een meting om deze te selecteren en druk op Delete om deze te verwijderen. Sleep met rechts om te zoomen, met de middelste knop om te verschuiven; scroll of gebruik de pijltjestoetsen om door de beelden te gaan. Metingen worden niet opgeslagen.",
     "presets": {
       "file": "Uit bestand",
       "softTissue": "Weke delen",
       "lung": "Long",
       "bone": "Bot",
       "brain": "Hersenen"
+    },
+    "tools": {
+      "label": "Afbeeldingshulpmiddelen",
+      "rotate": "Draaien",
+      "flipHorizontal": "Horizontaal spiegelen",
+      "flipVertical": "Verticaal spiegelen",
+      "invert": "Omkeren",
+      "play": "Afspelen",
+      "pause": "Pauzeren",
+      "speed": "Afspeelsnelheid",
+      "fps": "{{fps}} fps",
+      "fullscreen": "Volledig scherm",
+      "exitFullscreen": "Volledig scherm afsluiten",
+      "space": "Spatie",
+      "windowLevel": "Helderheid en contrast",
+      "length": "Lengte meten",
+      "angle": "Hoek meten",
+      "rectangle": "Oppervlakte meten",
+      "clearMeasurements": "Metingen wissen",
+      "tags": "DICOM-tags"
+    },
+    "tagPanel": {
+      "search": "Tags zoeken",
+      "loading": "Tags laden...",
+      "loadError": "De tags konden niet worden geladen.",
+      "noMatches": "Geen tags komen overeen met uw zoekopdracht.",
+      "truncated": "Deze afbeelding heeft meer tags of sequentie-elementen dan er getoond kunnen worden, dus sommige zijn weggelaten.",
+      "binary": "Binaire gegevens, {{size}}",
+      "itemCount": "Elementen: {{count}}",
+      "item": "Element {{number}}",
+      "privateTag": "Privétag",
+      "unknownTag": "Onbekende tag"
     }
   },
   "form": {
@@ -67,12 +97,7 @@
     "nameHint": "Laat leeg om de naam uit de geïmporteerde bestanden te gebruiken.",
     "notesPlaceholder": "Uw notities over dit onderzoek",
     "reportPlaceholder": "Plak hier het radiologieverslag",
-    "selectProcedure": "Selecteer een ingreep",
-    "selectVisit": "Selecteer een bezoek",
-    "selectPractitioner": "Selecteer een zorgverlener",
-    "noMatches": "Geen overeenkomsten",
-    "loadingOptions": "Laden...",
-    "linksError": "Uw ingrepen en bezoeken konden niet worden geladen. Sluit het onderzoek en open het opnieuw om het nog eens te proberen."
+    "selectPractitioner": "Selecteer een zorgverlener"
   },
   "modalities": {
     "CT": "CT",
@@ -138,5 +163,17 @@
       "invalid_uid": "Ongeldige identificatie",
       "unsupported": "Niet-ondersteund beeldformaat"
     }
+  },
+  "convert": {
+    "title": "Beeldvormend onderzoek maken",
+    "intro": "De beelden in {{name}} worden toegevoegd aan Beeldvormend onderzoek.",
+    "introLinked": "De beelden in {{name}} worden toegevoegd aan Beeldvormend onderzoek en gekoppeld aan dit record.",
+    "removeAttachment": "Bijlage verwijderen zodra de beelden zijn geïmporteerd",
+    "start": "Beelden importeren",
+    "fetching": "Bestand wordt voorbereid...",
+    "removing": "Bijlage wordt verwijderd...",
+    "removed": "De bijlage is verwijderd.",
+    "removeFailed": "De beelden zijn geïmporteerd, maar de bijlage kon niet worden verwijderd. U kunt deze in het record verwijderen.",
+    "keptFailed": "Sommige bestanden in de bijlage konden niet worden geïmporteerd, dus de bijlage is bewaard."
   }
 }

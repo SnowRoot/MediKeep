@@ -435,5 +435,10 @@
     "unnamedField": "Pole",
     "popupTitle": "Nie można zapisać",
     "ok": "OK"
+  },
+  "agent": {
+    "viaMcp": "przez MCP: {{token}}",
+    "viaMcpClient": "przez MCP: {{token}} ({{client}})",
+    "viaMcpUnknown": "przez MCP"
   }
 }

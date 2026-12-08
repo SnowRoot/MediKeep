@@ -7,9 +7,9 @@ import {
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MantineProvider } from '@mantine/core';
-import { useEffect } from 'react';
+import { forwardRef, useEffect, useImperativeHandle } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { makeStudy } from '../../../components/medical/imaging/__tests__/fixtures';
 import type { ImagingSeries } from '../../../types/imaging';
 
@@ -17,14 +17,27 @@ const {
   getImagingStudy,
   getImagingStudySeries,
   releaseImageMemory,
+  clearAllMeasurements,
   viewportProps,
   viewportMounts,
+  handle,
+  tagPanelProps,
 } = vi.hoisted(() => ({
   getImagingStudy: vi.fn(),
   getImagingStudySeries: vi.fn(),
   releaseImageMemory: vi.fn(),
+  clearAllMeasurements: vi.fn(),
   viewportProps: { current: null as null | Record<string, any> },
   viewportMounts: { count: 0 },
+  tagPanelProps: { current: null as null | Record<string, any> },
+  handle: {
+    reset: vi.fn(),
+    rotate: vi.fn(),
+    flipHorizontal: vi.fn(),
+    flipVertical: vi.fn(),
+    clearMeasurements: vi.fn(),
+    deleteSelectedMeasurements: vi.fn(),
+  },
 }));
 
 vi.mock('../../../services/api', () => ({
@@ -52,26 +65,53 @@ vi.mock('../../../components/medical/imaging/viewer/cornerstone', () => ({
   getSeriesImageIds: (_studyId: number, series: ImagingSeries) =>
     series.instances.map(instance => `img-${instance.id}`),
   getSeriesImageCount: (series: ImagingSeries) => `frames-${series.id}`,
+  getSeriesInstanceAt: (series: ImagingSeries, index: number) =>
+    series.instances[index] ?? null,
+  getSeriesThumbnailImageId: (studyId: number, series: ImagingSeries) =>
+    `thumb-${studyId}-${series.id}`,
   releaseImageMemory,
+  clearAllMeasurements,
 }));
 vi.mock('../../../components/medical/imaging/viewer/DicomViewport', () => ({
-  default: function MockViewport(props: Record<string, any>) {
+  default: forwardRef(function MockViewport(props: Record<string, any>, ref) {
     useEffect(() => {
       viewportMounts.count += 1;
     }, []);
+    useImperativeHandle(ref, () => handle);
     viewportProps.current = props;
     return (
       <div data-testid="viewport" aria-label={props.label}>
-        {props.imageIds.join(',')}|index:{props.index}|reset:{props.resetKey}
-        |voi:
+        {props.imageIds.join(',')}|index:{props.index}|voi:
         {props.voiRange
           ? `${props.voiRange.lower},${props.voiRange.upper}`
           : 'file'}
+        |inverted:{String(props.inverted)}|playing:{String(props.playing)}
+        |fps:{props.framesPerSecond}|pointer:{props.pointerTool}
       </div>
     );
-  },
+  }),
 }));
 
+vi.mock('../../../components/medical/imaging/viewer/DicomTagPanel', () => ({
+  default: function MockTagPanel(props: Record<string, any>) {
+    tagPanelProps.current = props;
+    return props.opened ? (
+      <div data-testid="tag-panel">
+        tags of {props.instanceId}
+        <button type="button" onClick={props.onClose}>
+          close tags
+        </button>
+      </div>
+    ) : null;
+  },
+}));
+vi.mock('../../../components/medical/imaging/viewer/SeriesThumbnail', () => ({
+  default: ({ imageId }: { imageId: string | null }) => (
+    <span data-testid="thumbnail">{imageId}</span>
+  ),
+}));
+
+import { stubFullscreen } from '../../../test-utils/browserStubs';
 import ImagingViewer from '../ImagingViewer';
 
 const instances = (from: number, count: number) =>
@@ -119,6 +159,12 @@ const renderPage = (path = '/imaging-studies/4/viewer') =>
 
 const viewport = () => screen.getByTestId('viewport');
 const ready = () => screen.findByTestId('viewport');
+const imageBox = () => viewport().parentElement!;
+const showImage = async () => {
+  await ready();
+  act(() => viewportProps.current!.onImageShown(0));
+};
+const tool = (name: string) => screen.getByRole('button', { name });
 
 describe('ImagingViewer page', () => {
   beforeEach(() => {
@@ -214,6 +260,131 @@ describe('ImagingViewer page', () => {
     expect(releaseImageMemory).toHaveBeenCalledTimes(1);
   });
 
+  it('forgets the measurements only when the viewer closes', async () => {
+    const { unmount } = renderPage();
+    await ready();
+    await userEvent.click(screen.getByRole('button', { name: /Series 3/ }));
+    expect(clearAllMeasurements).not.toHaveBeenCalled();
+
+    unmount();
+
+    expect(clearAllMeasurements).toHaveBeenCalledTimes(1);
+  });
+
+  it('picks the pointer tool from the toolbar and the keyboard, and keeps it across series', async () => {
+    renderPage();
+    await showImage();
+    expect(viewport()).toHaveTextContent('pointer:windowLevel');
+    expect(
+      screen.getByText(/Drag to adjust brightness and contrast/)
+    ).toBeInTheDocument();
+
+    await userEvent.click(tool('Measure length'));
+    expect(viewport()).toHaveTextContent('pointer:length');
+    expect(
+      screen.getByText(/for an angle, click once more.*Right-drag to zoom/)
+    ).toBeInTheDocument();
+
+    fireEvent.keyDown(imageBox(), { key: 'a' });
+    expect(viewport()).toHaveTextContent('pointer:angle');
+    fireEvent.keyDown(imageBox(), { key: 'b' });
+    expect(viewport()).toHaveTextContent('pointer:rectangle');
+
+    await userEvent.click(screen.getByRole('button', { name: /Series 3/ }));
+    expect(viewport()).toHaveTextContent('pointer:rectangle');
+
+    act(() => viewportProps.current!.onImageShown(0));
+    fireEvent.keyDown(imageBox(), { key: 'w' });
+    expect(viewport()).toHaveTextContent('pointer:windowLevel');
+  });
+
+  it('opens the tag panel from the toolbar and the keyboard, following the shown image across series', async () => {
+    renderPage();
+    await showImage();
+    expect(screen.queryByTestId('tag-panel')).not.toBeInTheDocument();
+    expect(tool('DICOM tags')).toHaveAttribute('aria-pressed', 'false');
+
+    await userEvent.click(tool('DICOM tags'));
+    expect(screen.getByTestId('tag-panel')).toHaveTextContent('tags of 100');
+    expect(tool('DICOM tags')).toHaveAttribute('aria-pressed', 'true');
+    expect(tagPanelProps.current!.studyId).toBe(4);
+
+    fireEvent.keyDown(imageBox(), { key: 'ArrowDown' });
+    expect(screen.getByTestId('tag-panel')).toHaveTextContent('tags of 101');
+
+    await userEvent.click(screen.getByRole('button', { name: /Series 3/ }));
+    expect(screen.getByTestId('tag-panel')).toHaveTextContent('tags of 200');
+
+    act(() => viewportProps.current!.onImageShown(0));
+    fireEvent.keyDown(imageBox(), { key: 't' });
+    expect(screen.queryByTestId('tag-panel')).not.toBeInTheDocument();
+
+    fireEvent.keyDown(imageBox(), { key: 't' });
+    await userEvent.click(screen.getByRole('button', { name: 'close tags' }));
+    expect(screen.queryByTestId('tag-panel')).not.toBeInTheDocument();
+  });
+
+  it('shows a thumbnail of each series only where the series list is shown', async () => {
+    const wide = vi.spyOn(window, 'matchMedia').mockImplementation(
+      query =>
+        ({
+          matches: query === '(min-width: 62em)',
+          media: query,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+          addListener: vi.fn(),
+          removeListener: vi.fn(),
+          onchange: null,
+          dispatchEvent: vi.fn(),
+        }) as MediaQueryList
+    );
+    try {
+      renderPage();
+      await ready();
+
+      await waitFor(() =>
+        expect(
+          screen.getAllByTestId('thumbnail').map(item => item.textContent)
+        ).toEqual(['thumb-4-11', 'thumb-4-12'])
+      );
+    } finally {
+      wide.mockRestore();
+    }
+  });
+
+  it('loads no thumbnails on narrow screens, where a menu picks the series', async () => {
+    renderPage();
+    await ready();
+
+    expect(screen.queryByTestId('thumbnail')).not.toBeInTheDocument();
+  });
+
+  it('removes the selected measurement with Delete or Backspace, and clears them from the toolbar', async () => {
+    renderPage();
+    await showImage();
+
+    fireEvent.keyDown(imageBox(), { key: 'Delete' });
+    fireEvent.keyDown(imageBox(), { key: 'Backspace' });
+    await userEvent.click(tool('Clear measurements'));
+
+    expect(handle.deleteSelectedMeasurements).toHaveBeenCalledTimes(2);
+    expect(handle.clearMeasurements).toHaveBeenCalledTimes(1);
+    expect(imageBox().getAttribute('aria-keyshortcuts')!.split(' ')).toEqual(
+      expect.arrayContaining(['Delete', 'Backspace'])
+    );
+  });
+
+  it('leaves Delete and Backspace with Ctrl, Cmd or Alt to the browser', async () => {
+    renderPage();
+    await showImage();
+
+    for (const modifier of ['ctrlKey', 'metaKey', 'altKey']) {
+      fireEvent.keyDown(imageBox(), { key: 'Backspace', [modifier]: true });
+    }
+
+    expect(handle.deleteSelectedMeasurements).not.toHaveBeenCalled();
+  });
+
   it('moves through images with the keyboard, staying in range', async () => {
     renderPage();
     await ready();
@@ -257,15 +428,247 @@ describe('ImagingViewer page', () => {
     expect(screen.queryByText('Lung')).not.toBeInTheDocument();
   });
 
-  it('resets the view and the window together', async () => {
+  it('resets the view, the window and the invert together', async () => {
+    renderPage();
+    await showImage();
+    await userEvent.click(screen.getByText('Bone'));
+    await userEvent.click(tool('Invert'));
+
+    await userEvent.click(tool('Reset View'));
+
+    expect(handle.reset).toHaveBeenCalledTimes(1);
+    expect(viewport()).toHaveTextContent('voi:file');
+    expect(viewport()).toHaveTextContent('inverted:false');
+  });
+
+  it('keeps the image tools off until the first image is on screen', async () => {
     renderPage();
     await ready();
-    await userEvent.click(screen.getByText('Bone'));
 
-    await userEvent.click(screen.getByRole('button', { name: 'Reset View' }));
+    expect(
+      screen.getByRole('toolbar', { name: 'Image tools' })
+    ).toBeInTheDocument();
+    expect(tool('Rotate')).toBeDisabled();
+    fireEvent.keyDown(imageBox(), { key: 'r' });
+    expect(handle.rotate).not.toHaveBeenCalled();
 
-    expect(viewport()).toHaveTextContent('reset:1');
-    expect(viewport()).toHaveTextContent('voi:file');
+    act(() => viewportProps.current!.onImageShown(0));
+
+    expect(tool('Rotate')).toBeEnabled();
+  });
+
+  it('rotates and flips from the toolbar and the keyboard', async () => {
+    renderPage();
+    await showImage();
+
+    await userEvent.click(tool('Rotate'));
+    await userEvent.click(tool('Flip horizontally'));
+    await userEvent.click(tool('Flip vertically'));
+    fireEvent.keyDown(imageBox(), { key: 'R' });
+    fireEvent.keyDown(imageBox(), { key: 'h' });
+    fireEvent.keyDown(imageBox(), { key: 'v' });
+
+    expect(handle.rotate).toHaveBeenCalledTimes(2);
+    expect(handle.flipHorizontal).toHaveBeenCalledTimes(2);
+    expect(handle.flipVertical).toHaveBeenCalledTimes(2);
+  });
+
+  it('finds the shortcut by key position on layouts without Latin letters', async () => {
+    renderPage();
+    await showImage();
+
+    // The R key on a Russian layout
+    fireEvent.keyDown(imageBox(), { key: 'к', code: 'KeyR' });
+    // A Latin layout that puts its letters elsewhere goes by the letter
+    fireEvent.keyDown(imageBox(), { key: 'o', code: 'KeyR' });
+    fireEvent.keyDown(imageBox(), { key: 'h', code: 'KeyJ' });
+
+    expect(handle.rotate).toHaveBeenCalledTimes(1);
+    expect(handle.flipHorizontal).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves browser shortcuts such as Ctrl+R alone', async () => {
+    renderPage();
+    await showImage();
+
+    fireEvent.keyDown(imageBox(), { key: 'r', ctrlKey: true });
+
+    expect(handle.rotate).not.toHaveBeenCalled();
+  });
+
+  it('turns invert on and off, showing it as pressed', async () => {
+    renderPage();
+    await showImage();
+
+    await userEvent.click(tool('Invert'));
+    expect(tool('Invert')).toHaveAttribute('aria-pressed', 'true');
+    expect(viewport()).toHaveTextContent('inverted:true');
+
+    fireEvent.keyDown(imageBox(), { key: 'i' });
+    expect(tool('Invert')).toHaveAttribute('aria-pressed', 'false');
+    expect(viewport()).toHaveTextContent('inverted:false');
+  });
+
+  it('plays and pauses the series, at the chosen speed', async () => {
+    renderPage();
+    await showImage();
+
+    await userEvent.click(tool('Play'));
+    expect(viewport()).toHaveTextContent('playing:true');
+    expect(viewport()).toHaveTextContent('fps:15');
+
+    await userEvent.click(
+      screen.getByRole('textbox', { name: 'Playback speed' })
+    );
+    await userEvent.click(
+      await screen.findByRole('option', { name: '30 fps', hidden: true })
+    );
+    expect(viewport()).toHaveTextContent('fps:30');
+
+    fireEvent.keyDown(imageBox(), { key: ' ' });
+    expect(viewport()).toHaveTextContent('playing:false');
+    expect(tool('Play')).toBeInTheDocument();
+  });
+
+  it('follows playback through the series', async () => {
+    renderPage();
+    await showImage();
+    await userEvent.click(tool('Play'));
+
+    act(() => viewportProps.current!.onIndexChange(4));
+
+    expect(screen.getByText('Image 5 of 30')).toBeInTheDocument();
+    expect(viewport()).toHaveTextContent('playing:true');
+  });
+
+  it('pauses when moving through images by hand', async () => {
+    renderPage();
+    await showImage();
+    await userEvent.click(tool('Play'));
+
+    fireEvent.keyDown(imageBox(), { key: 'ArrowDown' });
+
+    expect(viewport()).toHaveTextContent('playing:false');
+  });
+
+  it('shows playback as paused when it stops on its own', async () => {
+    renderPage();
+    await showImage();
+    await userEvent.click(tool('Play'));
+
+    act(() => viewportProps.current!.onPlaybackStopped());
+
+    expect(tool('Play')).toBeInTheDocument();
+  });
+
+  it('pauses when scrolling through images with the wheel', async () => {
+    renderPage();
+    await showImage();
+    await userEvent.click(tool('Play'));
+
+    fireEvent.wheel(viewport(), { deltaY: 100 });
+
+    expect(viewport()).toHaveTextContent('playing:false');
+  });
+
+  it('toggles once for a held key, but keeps rotating', async () => {
+    renderPage();
+    await showImage();
+
+    fireEvent.keyDown(imageBox(), { key: 'i' });
+    fireEvent.keyDown(imageBox(), { key: 'i', repeat: true });
+    fireEvent.keyDown(imageBox(), { key: ' ' });
+    fireEvent.keyDown(imageBox(), { key: ' ', repeat: true });
+    fireEvent.keyDown(imageBox(), { key: 'r' });
+    fireEvent.keyDown(imageBox(), { key: 'r', repeat: true });
+
+    expect(viewport()).toHaveTextContent('inverted:true|playing:true');
+    expect(handle.rotate).toHaveBeenCalledTimes(2);
+  });
+
+  it('offers no playback for a single image', async () => {
+    getImagingStudySeries.mockResolvedValue([scout]);
+    renderPage();
+    await showImage();
+
+    expect(
+      screen.queryByRole('button', { name: 'Play' })
+    ).not.toBeInTheDocument();
+    fireEvent.keyDown(imageBox(), { key: ' ' });
+    expect(viewport()).toHaveTextContent('playing:false');
+  });
+
+  it('announces only the shortcuts of tools on offer', async () => {
+    getImagingStudySeries.mockResolvedValue([scout]);
+    renderPage();
+    await showImage();
+
+    const shortcuts = imageBox().getAttribute('aria-keyshortcuts')!.split(' ');
+
+    expect(shortcuts).toEqual(expect.arrayContaining(['ArrowDown', 'R', 'I']));
+    expect(shortcuts).not.toContain('Space');
+    expect(shortcuts).not.toContain('F');
+  });
+
+  it('starts a new series upright, positive and paused, with the tools waiting for its image', async () => {
+    renderPage();
+    await showImage();
+    await userEvent.click(tool('Invert'));
+    await userEvent.click(tool('Play'));
+
+    await userEvent.click(screen.getByRole('button', { name: /Series 3/ }));
+
+    expect(viewport()).toHaveTextContent('inverted:false|playing:false');
+    expect(tool('Rotate')).toBeDisabled();
+  });
+
+  it('offers no fullscreen where the browser cannot do it', async () => {
+    renderPage();
+    await showImage();
+
+    expect(
+      screen.queryByRole('button', { name: 'Fullscreen' })
+    ).not.toBeInTheDocument();
+  });
+
+  describe('fullscreen', () => {
+    let fullscreen: ReturnType<typeof stubFullscreen>;
+
+    beforeEach(() => {
+      fullscreen = stubFullscreen();
+    });
+
+    afterEach(() => fullscreen.restore());
+
+    it('shows the image, its tools and its slider fullscreen, and leaves again', async () => {
+      renderPage();
+      await showImage();
+
+      await userEvent.click(tool('Fullscreen'));
+
+      const shown = fullscreen.requestFullscreen.mock
+        .contexts[0] as HTMLElement;
+      expect(shown).toContainElement(viewport());
+      expect(shown).toContainElement(screen.getByRole('toolbar'));
+      expect(shown).toContainElement(screen.getByRole('slider'));
+      expect(tool('Exit fullscreen')).toBeInTheDocument();
+      await userEvent.click(tool('DICOM tags'));
+      expect(shown).toContainElement(screen.getByTestId('tag-panel'));
+
+      fireEvent.keyDown(imageBox(), { key: 'f' });
+      expect(fullscreen.exitFullscreen).toHaveBeenCalled();
+      expect(tool('Fullscreen')).toBeInTheDocument();
+    });
+
+    it('notices leaving fullscreen with Esc', async () => {
+      renderPage();
+      await showImage();
+      await userEvent.click(tool('Fullscreen'));
+
+      act(() => fullscreen.change(null));
+
+      expect(tool('Fullscreen')).toBeInTheDocument();
+    });
   });
 
   it('marks only the image that failed, and keeps the rest usable', async () => {

@@ -22,14 +22,11 @@
     "images": "Imágenes",
     "size": "Tamaño",
     "report": "Informe",
-    "procedure": "Procedimiento",
-    "visit": "Visita",
     "practitioner": "Profesional"
   },
   "view": {
     "title": "Detalles del estudio de imagen",
     "fromFiles": "De los archivos importados",
-    "linkedRecords": "Registros vinculados",
     "seriesList": "Series",
     "seriesLoading": "Cargando series...",
     "seriesError": "No se pudo cargar la lista de series."
@@ -51,12 +48,45 @@
     "position": "Imagen {{current}} de {{total}}",
     "slider": "Imagen",
     "controls": "Arrastre para ajustar brillo y contraste, arrastre con el botón derecho para ampliar, con el central para desplazar; desplácese o use las flechas para recorrer las imágenes.",
+    "measureControls": "Arrastre para medir; para un ángulo, haga clic una vez más para colocar el segundo lado. Haga clic en una medida para seleccionarla y pulse Supr para quitarla. Arrastre con el botón derecho para ampliar, con el central para desplazar; desplácese o use las flechas para recorrer las imágenes. Las medidas no se guardan.",
     "presets": {
       "file": "Del archivo",
       "softTissue": "Tejidos blandos",
       "lung": "Pulmón",
       "bone": "Hueso",
       "brain": "Cerebro"
+    },
+    "tools": {
+      "label": "Herramientas de imagen",
+      "rotate": "Girar",
+      "flipHorizontal": "Voltear horizontalmente",
+      "flipVertical": "Voltear verticalmente",
+      "invert": "Invertir",
+      "play": "Reproducir",
+      "pause": "Pausa",
+      "speed": "Velocidad de reproducción",
+      "fps": "{{fps}} fps",
+      "fullscreen": "Pantalla completa",
+      "exitFullscreen": "Salir de pantalla completa",
+      "space": "Espacio",
+      "windowLevel": "Brillo y contraste",
+      "length": "Medir longitud",
+      "angle": "Medir ángulo",
+      "rectangle": "Medir área",
+      "clearMeasurements": "Borrar medidas",
+      "tags": "Etiquetas DICOM"
+    },
+    "tagPanel": {
+      "search": "Buscar etiquetas",
+      "loading": "Cargando etiquetas...",
+      "loadError": "No se pudieron cargar las etiquetas.",
+      "noMatches": "Ninguna etiqueta coincide con su búsqueda.",
+      "truncated": "Esta imagen tiene más etiquetas o elementos de secuencia de los que se pueden mostrar, así que algunos se omiten.",
+      "binary": "Datos binarios, {{size}}",
+      "itemCount": "Elementos: {{count}}",
+      "item": "Elemento {{number}}",
+      "privateTag": "Etiqueta privada",
+      "unknownTag": "Etiqueta desconocida"
     }
   },
   "form": {
@@ -67,12 +97,7 @@
     "nameHint": "Déjelo en blanco para usar el nombre de los archivos importados.",
     "notesPlaceholder": "Sus notas sobre este estudio",
     "reportPlaceholder": "Pegue aquí el informe radiológico",
-    "selectProcedure": "Seleccione un procedimiento",
-    "selectVisit": "Seleccione una visita",
-    "selectPractitioner": "Seleccione un profesional",
-    "noMatches": "Sin coincidencias",
-    "loadingOptions": "Cargando...",
-    "linksError": "No se pudieron cargar sus procedimientos y visitas. Cierre y vuelva a abrir el estudio para intentarlo de nuevo."
+    "selectPractitioner": "Seleccione un profesional"
   },
   "modalities": {
     "CT": "TC",
@@ -138,5 +163,17 @@
       "invalid_uid": "Identificador no válido",
       "unsupported": "Formato de imagen no compatible"
     }
+  },
+  "convert": {
+    "title": "Crear un estudio de imagen",
+    "intro": "Las imágenes de {{name}} se añadirán a Estudios de imagen.",
+    "introLinked": "Las imágenes de {{name}} se añadirán a Estudios de imagen y se vincularán a este registro.",
+    "removeAttachment": "Quitar el adjunto cuando se importen sus imágenes",
+    "start": "Importar imágenes",
+    "fetching": "Preparando el archivo...",
+    "removing": "Quitando el adjunto...",
+    "removed": "Se quitó el adjunto.",
+    "removeFailed": "Las imágenes se importaron, pero no se pudo quitar el adjunto. Puede eliminarlo desde el registro.",
+    "keptFailed": "Algunos archivos del adjunto no se pudieron importar, por lo que se ha conservado."
   }
 }

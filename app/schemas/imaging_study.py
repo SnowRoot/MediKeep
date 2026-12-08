@@ -6,7 +6,12 @@ from typing import List, Optional
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.schemas.base_tags import TaggedEntityResponseMixin, TaggedEntityUpdateMixin
-from app.schemas.validators import validate_text_field
+from app.schemas.validators import (
+    validate_link_ids,
+    validate_link_note,
+    validate_positive_id,
+    validate_text_field,
+)
 
 TITLE_MAX_LENGTH = 255
 NOTES_MAX_LENGTH = 5000
@@ -20,8 +25,6 @@ class ImagingStudyUpdate(TaggedEntityUpdateMixin):
     title: Optional[str] = None
     notes: Optional[str] = Field(None, max_length=NOTES_MAX_LENGTH)
     report_text: Optional[str] = Field(None, max_length=REPORT_MAX_LENGTH)
-    procedure_id: Optional[int] = Field(None, gt=0)
-    encounter_id: Optional[int] = Field(None, gt=0)
     practitioner_id: Optional[int] = Field(None, gt=0)
 
     @field_validator("title")
@@ -56,14 +59,109 @@ class ImagingStudyResponse(TaggedEntityResponseMixin):
     title: Optional[str] = None
     notes: Optional[str] = None
     report_text: Optional[str] = None
-    procedure_id: Optional[int] = None
-    encounter_id: Optional[int] = None
     practitioner_id: Optional[int] = None
     series_count: int
     instance_count: int
     total_size: int
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ImagingStudyLinkCreate(BaseModel):
+    """Link one record to an imaging study (study side)."""
+
+    entity_id: int
+    relevance_note: Optional[str] = None
+
+    @field_validator("entity_id")
+    @classmethod
+    def validate_entity_id(cls, v):
+        return validate_positive_id(v, field_name="Record ID", required=True)
+
+    @field_validator("relevance_note")
+    @classmethod
+    def validate_relevance_note(cls, v):
+        return validate_link_note(v)
+
+
+class ImagingStudyLinkBulkCreate(BaseModel):
+    """Link several records to an imaging study (study side)."""
+
+    entity_ids: List[int]
+    relevance_note: Optional[str] = None
+
+    @field_validator("entity_ids")
+    @classmethod
+    def validate_entity_ids(cls, v):
+        return validate_link_ids(v, "record")
+
+    @field_validator("relevance_note")
+    @classmethod
+    def validate_relevance_note(cls, v):
+        return validate_link_note(v)
+
+
+class RecordImagingStudyLinkCreate(BaseModel):
+    """Link one imaging study to a record (record side)."""
+
+    imaging_study_id: int
+    relevance_note: Optional[str] = None
+
+    @field_validator("imaging_study_id")
+    @classmethod
+    def validate_imaging_study_id(cls, v):
+        return validate_positive_id(v, field_name="Imaging study ID", required=True)
+
+    @field_validator("relevance_note")
+    @classmethod
+    def validate_relevance_note(cls, v):
+        return validate_link_note(v)
+
+
+class RecordImagingStudyLinkBulkCreate(BaseModel):
+    """Link several imaging studies to a record (record side)."""
+
+    imaging_study_ids: List[int]
+    relevance_note: Optional[str] = None
+
+    @field_validator("imaging_study_ids")
+    @classmethod
+    def validate_imaging_study_ids(cls, v):
+        return validate_link_ids(v, "imaging study")
+
+    @field_validator("relevance_note")
+    @classmethod
+    def validate_relevance_note(cls, v):
+        return validate_link_note(v)
+
+
+class ImagingStudyLinkUpdate(BaseModel):
+    """Update the note on a link. Only fields that are sent are changed."""
+
+    relevance_note: Optional[str] = None
+
+    @field_validator("relevance_note")
+    @classmethod
+    def validate_relevance_note(cls, v):
+        return validate_link_note(v)
+
+
+class ImagingStudyLinkResponse(BaseModel):
+    """A link plus display fields for both the record and the imaging study."""
+
+    id: int
+    imaging_study_id: int
+    entity_id: int
+    relevance_note: Optional[str] = None
+    created_at: datetime
+    updated_at: datetime
+    entity_name: Optional[str] = None
+    entity_date: Optional[date] = None
+    entity_status: Optional[str] = None
+    imaging_study_name: Optional[str] = None
+    imaging_study_date: Optional[date] = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -93,6 +191,25 @@ class ImagingSeriesResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class DicomTagResponse(BaseModel):
+    """One header tag; binary values give only binary_length, sequences only items."""
+
+    tag: str
+    keyword: str
+    name: str
+    vr: str
+    value: Optional[str] = None
+    binary_length: Optional[int] = None
+    items: Optional[List[List["DicomTagResponse"]]] = None
+
+
+class ImagingInstanceTagsResponse(BaseModel):
+    """truncated is set when tags or sequence items were left out to cap the size."""
+
+    tags: List[DicomTagResponse]
+    truncated: bool
+
+
 class ImagingStudyMove(BaseModel):
     target_patient_id: int = Field(..., gt=0)
 
@@ -117,13 +234,18 @@ class ImagingImportStudyResult(BaseModel):
 
 
 class ImagingImportSummary(BaseModel):
-    """skipped is capped; skipped_count counts every skipped file."""
+    """skipped is capped; skipped_count counts every skipped file.
+
+    failed_count counts the skips that may have been images, leaving out ignored
+    entries and files that are not DICOM.
+    """
 
     studies: List[ImagingImportStudyResult]
     instances_added: int
     duplicates_skipped: int
     skipped: List[ImagingImportSkippedFile]
     skipped_count: int
+    failed_count: int = 0
 
     model_config = ConfigDict(from_attributes=True)
 

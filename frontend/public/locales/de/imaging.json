@@ -22,14 +22,11 @@
     "images": "Bilder",
     "size": "Größe",
     "report": "Befund",
-    "procedure": "Eingriff",
-    "visit": "Besuch",
     "practitioner": "Arzt"
   },
   "view": {
     "title": "Details der bildgebenden Untersuchung",
     "fromFiles": "Aus den importierten Dateien",
-    "linkedRecords": "Verknüpfte Einträge",
     "seriesList": "Serien",
     "seriesLoading": "Serien werden geladen...",
     "seriesError": "Die Serienliste konnte nicht geladen werden."
@@ -51,12 +48,45 @@
     "position": "Bild {{current}} von {{total}}",
     "slider": "Bild",
     "controls": "Ziehen, um Helligkeit und Kontrast anzupassen, mit rechter Maustaste ziehen zum Zoomen, mit mittlerer zum Verschieben; scrollen oder Pfeiltasten verwenden, um durch die Bilder zu blättern.",
+    "measureControls": "Zum Messen ziehen; bei einem Winkel noch einmal klicken, um den zweiten Schenkel zu setzen. Eine Messung anklicken, um sie auszuwählen, und mit Entf entfernen. Mit rechter Maustaste ziehen zum Zoomen, mit mittlerer zum Verschieben; scrollen oder Pfeiltasten verwenden, um durch die Bilder zu blättern. Messungen werden nicht gespeichert.",
     "presets": {
       "file": "Aus Datei",
       "softTissue": "Weichteile",
       "lung": "Lunge",
       "bone": "Knochen",
       "brain": "Gehirn"
+    },
+    "tools": {
+      "label": "Bildwerkzeuge",
+      "rotate": "Drehen",
+      "flipHorizontal": "Horizontal spiegeln",
+      "flipVertical": "Vertikal spiegeln",
+      "invert": "Invertieren",
+      "play": "Abspielen",
+      "pause": "Pause",
+      "speed": "Wiedergabegeschwindigkeit",
+      "fps": "{{fps}} B/s",
+      "fullscreen": "Vollbild",
+      "exitFullscreen": "Vollbild beenden",
+      "space": "Leertaste",
+      "windowLevel": "Helligkeit und Kontrast",
+      "length": "Länge messen",
+      "angle": "Winkel messen",
+      "rectangle": "Fläche messen",
+      "clearMeasurements": "Messungen löschen",
+      "tags": "DICOM-Tags"
+    },
+    "tagPanel": {
+      "search": "Tags durchsuchen",
+      "loading": "Tags werden geladen...",
+      "loadError": "Die Tags konnten nicht geladen werden.",
+      "noMatches": "Keine Tags entsprechen Ihrer Suche.",
+      "truncated": "Dieses Bild hat mehr Tags oder Sequenzelemente, als angezeigt werden können; einige werden ausgelassen.",
+      "binary": "Binärdaten, {{size}}",
+      "itemCount": "Elemente: {{count}}",
+      "item": "Element {{number}}",
+      "privateTag": "Privater Tag",
+      "unknownTag": "Unbekannter Tag"
     }
   },
   "form": {
@@ -67,12 +97,7 @@
     "nameHint": "Leer lassen, um den Namen aus den importierten Dateien zu verwenden.",
     "notesPlaceholder": "Ihre Notizen zu dieser Untersuchung",
     "reportPlaceholder": "Radiologischen Befund hier einfügen",
-    "selectProcedure": "Eingriff auswählen",
-    "selectVisit": "Besuch auswählen",
-    "selectPractitioner": "Arzt auswählen",
-    "noMatches": "Keine Treffer",
-    "loadingOptions": "Wird geladen...",
-    "linksError": "Ihre Eingriffe und Besuche konnten nicht geladen werden. Schließen Sie die Untersuchung und öffnen Sie sie erneut, um es noch einmal zu versuchen."
+    "selectPractitioner": "Arzt auswählen"
   },
   "modalities": {
     "CT": "CT",
@@ -138,5 +163,17 @@
       "invalid_uid": "Ungültige Kennung",
       "unsupported": "Nicht unterstütztes Bildformat"
     }
+  },
+  "convert": {
+    "title": "Bildgebende Untersuchung erstellen",
+    "intro": "Die Bilder in {{name}} werden zur Bildgebung hinzugefügt.",
+    "introLinked": "Die Bilder in {{name}} werden zur Bildgebung hinzugefügt und mit diesem Eintrag verknüpft.",
+    "removeAttachment": "Anhang entfernen, sobald seine Bilder importiert sind",
+    "start": "Bilder importieren",
+    "fetching": "Datei wird vorbereitet...",
+    "removing": "Anhang wird entfernt...",
+    "removed": "Der Anhang wurde entfernt.",
+    "removeFailed": "Die Bilder wurden importiert, aber der Anhang konnte nicht entfernt werden. Sie können ihn im Eintrag löschen.",
+    "keptFailed": "Einige Dateien im Anhang konnten nicht importiert werden, daher wurde er behalten."
   }
 }

@@ -22,14 +22,11 @@
     "images": "Bilder",
     "size": "Storlek",
     "report": "Utlåtande",
-    "procedure": "Ingrepp",
-    "visit": "Besök",
     "practitioner": "Vårdpersonal"
   },
   "view": {
     "title": "Detaljer om bildundersökning",
     "fromFiles": "Från de importerade filerna",
-    "linkedRecords": "Länkade poster",
     "seriesList": "Serier",
     "seriesLoading": "Laddar serier...",
     "seriesError": "Det gick inte att läsa in listan över serier."
@@ -51,12 +48,45 @@
     "position": "Bild {{current}} av {{total}}",
     "slider": "Bild",
     "controls": "Dra för att justera ljusstyrka och kontrast, högerdra för att zooma, mittendra för att panorera; scrolla eller använd piltangenterna för att bläddra bland bilderna.",
+    "measureControls": "Dra för att mäta; för en vinkel, klicka en gång till för att placera den andra sidan. Klicka på en mätning för att markera den och tryck på Delete för att ta bort den. Högerdra för att zooma, mittendra för att panorera; scrolla eller använd piltangenterna för att bläddra bland bilderna. Mätningar sparas inte.",
     "presets": {
       "file": "Från fil",
       "softTissue": "Mjukvävnad",
       "lung": "Lunga",
       "bone": "Skelett",
       "brain": "Hjärna"
+    },
+    "tools": {
+      "label": "Bildverktyg",
+      "rotate": "Rotera",
+      "flipHorizontal": "Vänd horisontellt",
+      "flipVertical": "Vänd vertikalt",
+      "invert": "Invertera",
+      "play": "Spela upp",
+      "pause": "Pausa",
+      "speed": "Uppspelningshastighet",
+      "fps": "{{fps}} bilder/s",
+      "fullscreen": "Helskärm",
+      "exitFullscreen": "Avsluta helskärm",
+      "space": "Mellanslag",
+      "windowLevel": "Ljusstyrka och kontrast",
+      "length": "Mät längd",
+      "angle": "Mät vinkel",
+      "rectangle": "Mät area",
+      "clearMeasurements": "Rensa mätningar",
+      "tags": "DICOM-taggar"
+    },
+    "tagPanel": {
+      "search": "Sök taggar",
+      "loading": "Läser in taggar...",
+      "loadError": "Taggarna kunde inte läsas in.",
+      "noMatches": "Inga taggar matchar sökningen.",
+      "truncated": "Bilden har fler taggar eller sekvensobjekt än som kan visas, så några utelämnas.",
+      "binary": "Binära data, {{size}}",
+      "itemCount": "Objekt: {{count}}",
+      "item": "Objekt {{number}}",
+      "privateTag": "Privat tagg",
+      "unknownTag": "Okänd tagg"
     }
   },
   "form": {
@@ -67,12 +97,7 @@
     "nameHint": "Lämna tomt för att använda namnet från de importerade filerna.",
     "notesPlaceholder": "Dina anteckningar om den här undersökningen",
     "reportPlaceholder": "Klistra in röntgenutlåtandet här",
-    "selectProcedure": "Välj ett ingrepp",
-    "selectVisit": "Välj ett besök",
-    "selectPractitioner": "Välj vårdpersonal",
-    "noMatches": "Inga träffar",
-    "loadingOptions": "Laddar...",
-    "linksError": "Dina ingrepp och besök kunde inte läsas in. Stäng och öppna undersökningen igen för att försöka på nytt."
+    "selectPractitioner": "Välj vårdpersonal"
   },
   "modalities": {
     "CT": "DT",
@@ -138,5 +163,17 @@
       "invalid_uid": "Ogiltig identifierare",
       "unsupported": "Bildformatet stöds inte"
     }
+  },
+  "convert": {
+    "title": "Skapa en bildundersökning",
+    "intro": "Bilderna i {{name}} läggs till i Bildundersökningar.",
+    "introLinked": "Bilderna i {{name}} läggs till i Bildundersökningar och länkas till den här posten.",
+    "removeAttachment": "Ta bort bilagan när bilderna har importerats",
+    "start": "Importera bilder",
+    "fetching": "Förbereder filen...",
+    "removing": "Tar bort bilagan...",
+    "removed": "Bilagan togs bort.",
+    "removeFailed": "Bilderna importerades, men bilagan kunde inte tas bort. Du kan ta bort den från posten.",
+    "keptFailed": "Vissa filer i bilagan kunde inte importeras, så den behölls."
   }
 }

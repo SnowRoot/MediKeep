@@ -51,6 +51,11 @@ class UserRecentActivity(BaseModel):
     action: str = Field(..., description="The action performed")
     description: str = Field(..., description="Description of the activity")
     timestamp: datetime = Field(..., description="When the activity occurred")
+    # Set on entries an agent made through a token. The token and client names are
+    # only given to the person whose token it was: others see the patient's activity too
+    actor_type: Optional[str] = None
+    agent_token_name: Optional[str] = None
+    agent_client: Optional[str] = None
 
 
 class PatientDashboardStats(BaseModel):
@@ -462,12 +467,17 @@ def get_patient_encounters(
     )
 
 
-def _map_activity_log(log: ActivityLog) -> Optional[UserRecentActivity]:
+def _map_activity_log(
+    log: ActivityLog, viewer_user_id: int
+) -> Optional[UserRecentActivity]:
     """Map one activity log row to the ``UserRecentActivity`` response schema.
 
     Shared by the ``/me/recent-activity`` and ``/recent-activity/``
     endpoints. Returns ``None`` for entries that must be excluded from
     the feed (e.g. user creation/deletion) so callers can filter them.
+
+    ``viewer_user_id`` is the person reading the feed: an agent token's
+    name and its client are only revealed to that token's owner.
     """
     entity_type = getattr(log, "entity_type", "")
     action = getattr(log, "action", "unknown")
@@ -539,12 +549,17 @@ def _map_activity_log(log: ActivityLog) -> Optional[UserRecentActivity]:
         # Fallback if no description
         description = f"{action.title()} {activity_type}"
 
+    # Names of a token and its client belong to that token's owner
+    own_entry = log.user_id == viewer_user_id
     return UserRecentActivity(
         id=entity_id or 0,
         model_name=activity_type,
         action=action,
         description=description,
         timestamp=getattr(log, "timestamp", datetime.utcnow()),
+        actor_type=log.actor_type,
+        agent_token_name=log.agent_token_name if own_entry else None,
+        agent_client=log.agent_client if own_entry else None,
     )
 
 
@@ -575,7 +590,9 @@ def get_my_recent_activity(
         # Query the activity log for the user's recent activities
         activities = (
             db.query(ActivityLog)
-            .filter(ActivityLog.user_id == user_id)
+            .filter(
+                ActivityLog.user_id == user_id, ActivityLog.excluding_agent_reads()
+            )
             .order_by(desc(ActivityLog.timestamp))
             .limit(limit)
             .all()
@@ -595,7 +612,7 @@ def get_my_recent_activity(
         # are missing `model_name` and would fail validation (500).
         return [
             item
-            for item in (_map_activity_log(log) for log in activities)
+            for item in (_map_activity_log(log, user_id) for log in activities)
             if item is not None
         ]
 
@@ -811,7 +828,11 @@ def get_user_recent_activity(
         activity_logs = (
             db.query(ActivityLog)
             .options(joinedload(ActivityLog.user), joinedload(ActivityLog.patient))
-            .filter(ActivityLog.entity_type.in_(medical_entity_types), main_filter)
+            .filter(
+                ActivityLog.entity_type.in_(medical_entity_types),
+                main_filter,
+                ActivityLog.excluding_agent_reads(),
+            )
             .order_by(desc(ActivityLog.timestamp))
             .limit(limit)
             .all()
@@ -819,7 +840,7 @@ def get_user_recent_activity(
 
         return [
             item
-            for item in (_map_activity_log(log) for log in activity_logs)
+            for item in (_map_activity_log(log, current_user_id) for log in activity_logs)
             if item is not None
         ]
 

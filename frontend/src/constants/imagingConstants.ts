@@ -60,6 +60,23 @@ export const getStudyTitle = (study: StudyTitleSource, t: TFunc): string =>
 export const getImagingViewerPath = (studyId: number): string =>
   `/imaging-studies/${studyId}/viewer`;
 
+// Must match IMPORT_FILE_EXTENSIONS on the server
+const IMAGING_FILE_EXTENSIONS = ['.dcm', '.dicom', '.zip'];
+
+/** Whether an attachment's name marks a file that can become an imaging study. */
+export const isImagingAttachment = (fileName: string): boolean => {
+  const name = fileName.toLowerCase();
+  return IMAGING_FILE_EXTENSIONS.some(extension => name.endsWith(extension));
+};
+
+/** Record types whose attachments, once imported, are linked to the record. */
+export const IMAGING_LINKED_RECORD_TYPES = [
+  'procedure',
+  'visit',
+  'encounter',
+  'condition',
+];
+
 /** Standard CT window presets in Hounsfield units. */
 export const CT_WINDOW_PRESETS = [
   { id: 'softTissue', label: 'Soft tissue', width: 400, center: 40 },
@@ -67,6 +84,54 @@ export const CT_WINDOW_PRESETS = [
   { id: 'bone', label: 'Bone', width: 1800, center: 400 },
   { id: 'brain', label: 'Brain', width: 80, center: 40 },
 ] as const;
+
+/** What a left-drag on the image can do. */
+export const POINTER_TOOLS = [
+  'windowLevel',
+  'length',
+  'angle',
+  'rectangle',
+] as const;
+
+export type PointerTool = (typeof POINTER_TOOLS)[number];
+
+export const isPointerTool = (tool: string): tool is PointerTool =>
+  (POINTER_TOOLS as readonly string[]).includes(tool);
+
+export type ViewerTool =
+  | PointerTool
+  | 'rotate'
+  | 'flipHorizontal'
+  | 'flipVertical'
+  | 'invert'
+  | 'play'
+  | 'fullscreen'
+  | 'tags';
+
+/**
+ * Keys that run each viewer tool while the image has focus, as `KeyboardEvent.key`
+ * and as named in `aria-keyshortcuts`. Only a `repeatable` tool runs again while its key is held.
+ */
+export const VIEWER_TOOL_KEYS: Record<
+  ViewerTool,
+  { key: string; code: string; label: string; repeatable?: boolean }
+> = {
+  windowLevel: { key: 'w', code: 'KeyW', label: 'W' },
+  length: { key: 'l', code: 'KeyL', label: 'L' },
+  angle: { key: 'a', code: 'KeyA', label: 'A' },
+  rectangle: { key: 'b', code: 'KeyB', label: 'B' },
+  rotate: { key: 'r', code: 'KeyR', label: 'R', repeatable: true },
+  flipHorizontal: { key: 'h', code: 'KeyH', label: 'H' },
+  flipVertical: { key: 'v', code: 'KeyV', label: 'V' },
+  invert: { key: 'i', code: 'KeyI', label: 'I' },
+  play: { key: ' ', code: 'Space', label: 'Space' },
+  fullscreen: { key: 'f', code: 'KeyF', label: 'F' },
+  tags: { key: 't', code: 'KeyT', label: 'T' },
+};
+
+/** Playback speeds offered, in frames per second. */
+export const FRAME_RATES = [5, 10, 15, 24, 30];
+export const DEFAULT_FRAME_RATE = 15;
 
 /** Modality filter options for the codes present in the given studies. */
 export const getModalityFilterOptions = (
