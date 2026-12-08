@@ -528,12 +528,14 @@ def build_server(cfg: Config, client: Optional[MediKeepClient] = None) -> MCPSer
         """Search measured lab values by test name, abbreviation, or code.
 
         Use it to find specific measurements (e.g. "iron", "ferrytyna",
-        "HbA1c") across all of the patient's lab results. Each match
-        includes the value, unit, reference range, and the parent
+        "HbA1c") across all of the patient's lab results. Matching ignores
+        case and diacritics, so "zelazo" finds "Żelazo w surowicy". Each
+        match includes the value, unit, reference range, and the parent
         lab_result_id for context.
 
         Args:
-            query: Search text (test name, abbreviation, or test code).
+            query: Search text (test name, abbreviation, or test code);
+                diacritics optional ("zelazo" = "żelazo").
             category: Only components in this category.
             status: Only components with this status (e.g. "abnormal").
             limit: Max components to return (1-1000).
