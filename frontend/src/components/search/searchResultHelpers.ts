@@ -8,6 +8,7 @@ import {
   getModalityLabels,
   getStudyTitle,
 } from '../../constants/imagingConstants';
+import { getVaccineDisplayName } from '../../constants/vaccineLibrary';
 import { notesToPlainText } from '../../utils/notesMarkdown';
 import {
   RECORD_TYPE_BY_ITEM_TYPE,
@@ -115,7 +116,8 @@ export function getItemTitle(
       );
     case 'immunization':
       return (
-        (item.vaccine_name as string) || t('search.fallbacks.immunization')
+        getVaccineDisplayName(item.vaccine_name as string) ||
+        t('search.fallbacks.immunization')
       );
     case 'treatment':
       return (item.treatment_name as string) || t('shared:labels.treatment');

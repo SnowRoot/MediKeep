@@ -6,7 +6,12 @@
  */
 
 import vaccineLibraryData from '../../../shared/data/vaccine_library.json';
-import { VaccineLibraryItem, VaccineLibraryData } from './vaccineLibraryTypes';
+import i18n from '../i18n/config';
+import {
+  LocalizedNames,
+  VaccineLibraryItem,
+  VaccineLibraryData,
+} from './vaccineLibraryTypes';
 
 const typedLibraryData = vaccineLibraryData as VaccineLibraryData;
 
@@ -14,7 +19,11 @@ export const VACCINE_LIBRARY: VaccineLibraryItem[] = typedLibraryData.vaccines;
 export const VACCINE_LIBRARY_VERSION = typedLibraryData.version;
 export const VACCINE_LIBRARY_LAST_UPDATED = typedLibraryData.lastUpdated;
 
-export type { VaccineLibraryItem, VaccineCategory } from './vaccineLibraryTypes';
+export type {
+  LocalizedNames,
+  VaccineLibraryItem,
+  VaccineCategory,
+} from './vaccineLibraryTypes';
 
 const byDisplayOrder = (
   a: VaccineLibraryItem,
@@ -72,6 +81,93 @@ for (const v of VACCINE_LIBRARY) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Localized display names (library v1.6.0+: per-vaccine `names` maps plus
+// top-level disease_names / component_names / category_names). Display only —
+// stored records keep the English canonical names; helpers fall back to the
+// input whenever the locale, the entry, or the map value is missing.
+// ---------------------------------------------------------------------------
+
+/** 'pl-PL'/'PL' → 'pl'; undefined for missing input (i18n loads languageOnly). */
+const normalizeLocale = (lang?: string): string | undefined => {
+  if (!lang) return undefined;
+  const primary = lang.split('-')[0].trim().toLowerCase();
+  return primary || undefined;
+};
+
+/** Current UI locale, normalized the same way as explicit `lang` arguments. */
+const currentLocale = (): string | undefined => normalizeLocale(i18n.language);
+
+const localizedFor = (
+  map: LocalizedNames | undefined,
+  lang?: string
+): string | undefined => {
+  const locale = normalizeLocale(lang) ?? currentLocale();
+  if (!map || !locale) return undefined;
+  const value = map[locale];
+  return value && value.trim() ? value : undefined;
+};
+
+/**
+ * Localized display name for a stored (English canonical) vaccine name.
+ * `lang` overrides the current UI language; omit it to follow the UI.
+ */
+export function getVaccineDisplayName(
+  vaccineName: string,
+  lang?: string
+): string {
+  if (!vaccineName) return vaccineName;
+  const entry = getVaccineByName(vaccineName);
+  return localizedFor(entry?.names, lang) ?? vaccineName;
+}
+
+/** Localized display name for a disease key (e.g. 'Influenza' → 'Grypa'). */
+export function getDiseaseDisplayName(
+  diseaseKey: string,
+  lang?: string
+): string {
+  return (
+    localizedFor(typedLibraryData.disease_names?.[diseaseKey], lang) ??
+    diseaseKey
+  );
+}
+
+/** Localized display name for a vaccine component (e.g. 'Tetanus toxoid'). */
+export function getComponentDisplayName(
+  component: string,
+  lang?: string
+): string {
+  return (
+    localizedFor(typedLibraryData.component_names?.[component], lang) ??
+    component
+  );
+}
+
+/** Localized display name for a vaccine category (e.g. 'Viral' → 'Wirusowe'). */
+export function getCategoryDisplayName(
+  category: string,
+  lang?: string
+): string {
+  return (
+    localizedFor(typedLibraryData.category_names?.[category], lang) ?? category
+  );
+}
+
+/** Best localized name for an entry's diseases, for search hints/matching. */
+const localizedDiseaseNamesFor = (v: VaccineLibraryItem): string[] => {
+  const locale = currentLocale();
+  if (!locale || !v.disease_keys?.length) return [];
+  const names: string[] = [];
+  for (const key of v.disease_keys) {
+    const localized = localizedFor(
+      typedLibraryData.disease_names?.[key],
+      locale
+    );
+    if (localized) names.push(localized);
+  }
+  return names;
+};
+
 export function searchVaccines(
   query: string,
   limit: number = 200
@@ -106,6 +202,37 @@ export function searchVaccines(
       )
     ) {
       score = 100;
+    }
+
+    // Localized matches (current UI language) rank just below the English
+    // tiers above, so an English match always wins over a translated one.
+    const localName = localizedFor(vaccine.names, currentLocale());
+    if (localName) {
+      const localized = localName.toLowerCase();
+      if (localized === searchTerm) {
+        score = Math.max(score, 900);
+      } else if (localized.startsWith(searchTerm)) {
+        score = Math.max(score, 400);
+      } else if (localized.includes(searchTerm)) {
+        score = Math.max(score, 180);
+      }
+    }
+
+    // Polish vaccine names are inflected ("grypa" won't substring-match
+    // "grypie"), but the disease key usually isn't (Influenza → "Grypa"), so
+    // matching on localized disease names keeps "grypa" → influenza working.
+    for (const diseaseName of localizedDiseaseNamesFor(vaccine)) {
+      const localized = diseaseName.toLowerCase();
+      if (localized === searchTerm) {
+        score = Math.max(score, 90);
+        break;
+      }
+      if (
+        score < 70 &&
+        (localized.startsWith(searchTerm) || localized.includes(searchTerm))
+      ) {
+        score = Math.max(score, 70);
+      }
     }
 
     if (vaccine.is_common && score > 0) {
@@ -224,22 +351,31 @@ export function extractVaccineName(selection: string): string {
 }
 
 /**
- * Returns the common_name that triggered the match when the query did NOT
- * also match vaccine_name or short_name. Lets the dropdown show "matched on:
- * Shingrix" when the user typed a brand the canonical name doesn't contain.
+ * Returns the term that triggered the match when the query did NOT also match
+ * vaccine_name or short_name. Lets the dropdown show "matched on: Shingrix"
+ * when the user typed a brand the canonical name doesn't contain, or
+ * "matched on: Grypa" when they typed a localized term ("grypa").
  */
 export function getMatchedCommonNameForEntry(
   v: VaccineLibraryItem,
   query: string
 ): string | undefined {
   if (!query.trim()) return undefined;
-  if (!v.common_names?.length) return undefined;
   const q = query.toLowerCase().trim();
   const nameOrShortMatches =
     v.vaccine_name.toLowerCase().includes(q) ||
     (v.short_name?.toLowerCase().includes(q) ?? false);
   if (nameOrShortMatches) return undefined;
-  return v.common_names.find(name => name.toLowerCase().includes(q));
+  const commonMatch = v.common_names?.find(name =>
+    name.toLowerCase().includes(q)
+  );
+  if (commonMatch) return commonMatch;
+  const localName = localizedFor(v.names, currentLocale());
+  if (localName && localName.toLowerCase().includes(q)) return localName;
+  for (const diseaseName of localizedDiseaseNamesFor(v)) {
+    if (diseaseName.toLowerCase().includes(q)) return diseaseName;
+  }
+  return undefined;
 }
 
 export function getMatchedCommonName(

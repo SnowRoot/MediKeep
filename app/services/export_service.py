@@ -48,6 +48,7 @@ from app.services.blood_donation_units import (
 from app.services.export_attachments import ATTACHMENT_SOURCES, collect_attachments
 from app.services.patient_management import get_active_patient_for_user
 from app.services.report_translations import get_translator
+from app.services.vaccine_localization import localize_immunization_records
 from app.utils.notes_markdown import (
     MARKDOWN_FIELDS_BY_SECTION,
     notes_to_reportlab_markup,
@@ -1792,6 +1793,18 @@ class ExportService:
                 metadata.get("language", "en"),
                 metadata.get("date_format", "mdy"),
             )
+
+            # Localize vaccine names for display only. JSON/CSV exports keep
+            # the canonical English names (data interchange); localize on a
+            # copy so the caller's export_data is not mutated.
+            immunizations = export_data.get("immunizations")
+            if immunizations:
+                export_data = {
+                    **export_data,
+                    "immunizations": localize_immunization_records(
+                        immunizations, metadata.get("language", "en")
+                    ),
+                }
 
             buffer = io.BytesIO()
             doc = SimpleDocTemplate(

@@ -1,7 +1,66 @@
 {
-  "version": "1.5.0",
-  "lastUpdated": "2026-09-11",
+  "version": "1.6.0",
+  "lastUpdated": "2026-12-09",
   "_source": "WHO PreQualVaccineType FHIR CodeSystem (https://smart.who.int/pcmt-vaxprequal/CodeSystem-PreQualVaccineType.html) plus curated entries for common US/Western vaccines not in WHO PCMT (Tdap booster, Shingles, MMRV, Twinrix, etc.).",
+  "disease_names": {
+    "Dengue": {"pl": "Denga"},
+    "Diphtheria": {"pl": "Błonica"},
+    "Hepatitis A": {"pl": "WZW A"},
+    "Hepatitis B": {"pl": "WZW B"},
+    "Influenza": {"pl": "Grypa"},
+    "Japanese Encephalitis": {"pl": "Japońskie zapalenie mózgu"},
+    "Measles": {"pl": "Odra"},
+    "Meningococcal": {"pl": "Meningokoki"},
+    "Mumps": {"pl": "Świnka"},
+    "Pertussis": {"pl": "Krztusiec"},
+    "Polio": {"pl": "Poliomyelitis"},
+    "Rabies": {"pl": "Wścieklizna"},
+    "Rotavirus": {"pl": "Rotawirusy"},
+    "Rubella": {"pl": "Różyczka"},
+    "Shingles": {"pl": "Półpasiec"},
+    "Smallpox": {"pl": "Ospa prawdziwa"},
+    "Tetanus": {"pl": "Tężec"},
+    "Tick-borne Encephalitis": {"pl": "Kleszczowe zapalenie mózgu"},
+    "Tuberculosis": {"pl": "Gruźlica"},
+    "Typhoid": {"pl": "Dur brzuszny"},
+    "Varicella": {"pl": "Ospa wietrzna"},
+    "Yellow Fever": {"pl": "Żółta gorączka"}
+  },
+  "component_names": {
+    "Diphtheria toxoid": {"pl": "Toksoid błoniczy"},
+    "Diphtheria toxoid (reduced)": {"pl": "Toksoid błoniczy (obniżona dawka)"},
+    "Hepatitis A": {"pl": "WZW A"},
+    "Hepatitis B": {"pl": "WZW B"},
+    "Measles": {"pl": "Odra"},
+    "Meningococcal A": {"pl": "Meningokoki A"},
+    "Meningococcal B": {"pl": "Meningokoki B"},
+    "Meningococcal C": {"pl": "Meningokoki C"},
+    "Meningococcal W": {"pl": "Meningokoki W"},
+    "Meningococcal W-135": {"pl": "Meningokoki W-135"},
+    "Meningococcal X": {"pl": "Meningokoki X"},
+    "Meningococcal Y": {"pl": "Meningokoki Y"},
+    "Mumps": {"pl": "Świnka"},
+    "Pertussis (acellular)": {"pl": "Krztusiec (acelularny)"},
+    "Pertussis (acellular, reduced)": {"pl": "Krztusiec (acelularny, zmniejszona dawka)"},
+    "Pertussis (whole cell)": {"pl": "Krztusiec (całokomórkowy)"},
+    "Polio (Inactivated)": {"pl": "Polio (inaktywna)"},
+    "Polio Type 1": {"pl": "Polio typ 1"},
+    "Polio Type 2": {"pl": "Polio typ 2"},
+    "Polio Type 3": {"pl": "Polio typ 3"},
+    "Rubella": {"pl": "Różyczka"},
+    "Smallpox": {"pl": "Ospa prawdziwa"},
+    "Tetanus toxoid": {"pl": "Toksoid tężcowy"},
+    "Tetanus toxoid (carrier)": {"pl": "Toksoid tężcowy (nośnik)"},
+    "Typhoid": {"pl": "Dur brzuszny"},
+    "Varicella": {"pl": "Ospa wietrzna"}
+  },
+  "category_names": {
+    "Bacterial": {"pl": "Bakteryjne"},
+    "Combined": {"pl": "Wieloantygenowe"},
+    "Parasitic": {"pl": "Pasożytnicze"},
+    "Toxoid": {"pl": "Toksoidowe"},
+    "Viral": {"pl": "Wirusowe"}
+  },
   "vaccines": [
     {
       "who_code": "BCG",
@@ -40,7 +99,8 @@
       "disease_keys": ["Dengue"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka przeciwko denga (czterotypowa, żywa osłabiona)"}
     },
     {
       "who_code": "DiphtheriaTetanus",
@@ -53,7 +113,8 @@
       "disease_keys": ["Diphtheria", "Tetanus"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka błoniczo-tężcowa (DT)"}
     },
     {
       "who_code": "DiphtheriaTetanusreducedantigencontent",
@@ -66,7 +127,8 @@
       "disease_keys": ["Diphtheria", "Tetanus"],
       "default_manufacturer": null,
       "is_common": true,
-      "display_order": 20
+      "display_order": 20,
+      "names": {"pl": "Szczepionka tężcowo-błonicza (Td)"}
     },
     {
       "who_code": "DiphtheriaTetanusPertussisacellular",
@@ -79,7 +141,8 @@
       "disease_keys": ["Diphtheria", "Tetanus", "Pertussis"],
       "default_manufacturer": null,
       "is_common": true,
-      "display_order": 15
+      "display_order": 15,
+      "names": {"pl": "Acelularna szczepionka błoniczo-tężcowo-krztuścowa (DTaP)"}
     },
     {
       "who_code": "DiphtheriaTetanusPertussisacellularHepatitisBHaemophilusinfluenzaetypebPolioInactivated",
@@ -92,7 +155,8 @@
       "disease_keys": ["Diphtheria", "Tetanus", "Pertussis", "Hepatitis B", "Hib", "Polio"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka DTaP-HepB-Hib-IPV"}
     },
     {
       "who_code": "DiphtheriaTetanusPertussiswholecell",
@@ -105,7 +169,8 @@
       "disease_keys": ["Diphtheria", "Tetanus", "Pertussis"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Całokomórkowa szczepionka błoniczo-tężcowo-krztuścowa (DTwP)"}
     },
     {
       "who_code": "DiphtheriaTetanusPertussiswholecellHaemophilusinfluenzaetypeb",
@@ -118,7 +183,8 @@
       "disease_keys": ["Diphtheria", "Tetanus", "Pertussis", "Hib"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka DTwP-Hib"}
     },
     {
       "who_code": "DiphtheriaTetanusPertussiswholecellHepatitisBHaemophilusinfluenzaetypeb",
@@ -131,7 +197,8 @@
       "disease_keys": ["Diphtheria", "Tetanus", "Pertussis", "Hepatitis B", "Hib"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka DTwP-HepB-Hib"}
     },
     {
       "who_code": "DiphtheriaTetanusPertussiswholecellHepatitisBHaemophilusinfluenzaetypebPolioInactivated",
@@ -144,7 +211,8 @@
       "disease_keys": ["Diphtheria", "Tetanus", "Pertussis", "Hepatitis B", "Hib", "Polio"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka DTwP-HepB-Hib-IPV"}
     },
     {
       "who_code": "EbolaZairerVSVGZEBOVGPliveattenuated",
@@ -196,7 +264,8 @@
       "disease_keys": ["Hib"],
       "default_manufacturer": null,
       "is_common": true,
-      "display_order": 25
+      "display_order": 25,
+      "names": {"pl": "Szczepionka przeciwko Hib"}
     },
     {
       "who_code": "HepatitisAHumanDiploidCellInactivatedAdult",
@@ -209,7 +278,8 @@
       "disease_keys": ["Hepatitis A"],
       "default_manufacturer": null,
       "is_common": true,
-      "display_order": 30
+      "display_order": 30,
+      "names": {"pl": "Szczepionka przeciw WZW A (dorośli)"}
     },
     {
       "who_code": "HepatitisAHumanDiploidCellInactivatedPaediatric",
@@ -222,7 +292,8 @@
       "disease_keys": ["Hepatitis A"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka przeciw WZW A (dzieci)"}
     },
     {
       "who_code": "HepatitisB",
@@ -235,7 +306,8 @@
       "disease_keys": ["Hepatitis B"],
       "default_manufacturer": null,
       "is_common": true,
-      "display_order": 35
+      "display_order": 35,
+      "names": {"pl": "Szczepionka przeciw WZW B"}
     },
     {
       "who_code": "HepatitisBPaediatric",
@@ -248,7 +320,8 @@
       "disease_keys": ["Hepatitis B"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka przeciw WZW B (dzieci)"}
     },
     {
       "who_code": "HumanPapillomavirusBivalent",
@@ -261,7 +334,8 @@
       "disease_keys": ["HPV"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka przeciwko HPV (dwuwalentna)"}
     },
     {
       "who_code": "HumanPapillomavirusNinevalent",
@@ -274,7 +348,8 @@
       "disease_keys": ["HPV"],
       "default_manufacturer": null,
       "is_common": true,
-      "display_order": 40
+      "display_order": 40,
+      "names": {"pl": "Szczepionka przeciwko HPV (dziewięciowalentna)"}
     },
     {
       "who_code": "HumanPapillomavirusQuadrivalent",
@@ -287,7 +362,8 @@
       "disease_keys": ["HPV"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka przeciwko HPV (czterowalentna)"}
     },
     {
       "who_code": "InfluenzaPandemicH1N1",
@@ -300,7 +376,8 @@
       "disease_keys": ["Influenza"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka pandemiczna przeciw grypie (H1N1)"}
     },
     {
       "who_code": "InfluenzaPandemicH5N1",
@@ -313,7 +390,8 @@
       "disease_keys": ["Influenza"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka pandemiczna przeciw grypie (H5N1)"}
     },
     {
       "who_code": "InfluenzaseasonalQuadrivalent",
@@ -326,7 +404,8 @@
       "disease_keys": ["Influenza"],
       "default_manufacturer": null,
       "is_common": true,
-      "display_order": 2
+      "display_order": 2,
+      "names": {"pl": "Szczepionka przeciw grypie (czterotypowa)"}
     },
     {
       "who_code": "InfluenzaseasonalTrivalent",
@@ -339,7 +418,8 @@
       "disease_keys": ["Influenza"],
       "default_manufacturer": null,
       "is_common": true,
-      "display_order": 3
+      "display_order": 3,
+      "names": {"pl": "Szczepionka przeciw grypie (trzytypowa)"}
     },
     {
       "who_code": "JapaneseEncephalitisVaccineInactivated3ugPediatric",
@@ -352,7 +432,8 @@
       "disease_keys": ["Japanese Encephalitis"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka przeciwko japońskiemu zapaleniu mózgu (inaktywna, 3 μg, dzieci)"}
     },
     {
       "who_code": "JapaneseEncephalitisVaccineInactivated6ug",
@@ -365,7 +446,8 @@
       "disease_keys": ["Japanese Encephalitis"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka przeciwko japońskiemu zapaleniu mózgu (inaktywna, 6 μg)"}
     },
     {
       "who_code": "JapaneseEncephalitisVaccineliveattenuated",
@@ -378,7 +460,8 @@
       "disease_keys": ["Japanese Encephalitis"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka przeciwko japońskiemu zapaleniu mózgu (żywa osłabiona)"}
     },
     {
       "who_code": "Malaria",
@@ -391,7 +474,8 @@
       "disease_keys": ["Malaria"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka przeciwko malarii"}
     },
     {
       "who_code": "Measles",
@@ -404,7 +488,8 @@
       "disease_keys": ["Measles"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka przeciw odrze"}
     },
     {
       "who_code": "MeaslesandRubella",
@@ -417,7 +502,8 @@
       "disease_keys": ["Measles", "Rubella"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka przeciw odrze i różyczce"}
     },
     {
       "who_code": "MeaslesMumpsandRubella",
@@ -430,7 +516,8 @@
       "disease_keys": ["Measles", "Mumps", "Rubella"],
       "default_manufacturer": null,
       "is_common": true,
-      "display_order": 5
+      "display_order": 5,
+      "names": {"pl": "Szczepionka przeciw odrze, śwince i różyczce"}
     },
     {
       "who_code": "MenigococcalACYWXPolysaccharideconjugate",
@@ -443,7 +530,8 @@
       "disease_keys": ["Meningococcal"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka przeciwko meningokokom ACYWX (skoniugowana)"}
     },
     {
       "who_code": "MeningococcalAConjugate10ug",
@@ -456,7 +544,8 @@
       "disease_keys": ["Meningococcal"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka skoniugowana przeciwko meningokokom A (10 μg)"}
     },
     {
       "who_code": "MeningococcalAConjugate5ug",
@@ -469,7 +558,8 @@
       "disease_keys": ["Meningococcal"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka skoniugowana przeciwko meningokokom A (5 μg)"}
     },
     {
       "who_code": "MeningococcalACYW135conjugatevaccine",
@@ -482,7 +572,8 @@
       "disease_keys": ["Meningococcal"],
       "default_manufacturer": null,
       "is_common": true,
-      "display_order": 45
+      "display_order": 45,
+      "names": {"pl": "Szczepionka przeciwko meningokokom ACYW-135 (skoniugowana)"}
     },
     {
       "who_code": "MeningococcalACYW135TetanusToxoidconjugatevaccine",
@@ -495,7 +586,8 @@
       "disease_keys": ["Meningococcal"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka przeciwko meningokokom ACYW-135 skoniugowana z toksoidem tężcowym"}
     },
     {
       "who_code": "Pneumococcalconjugate",
@@ -508,7 +600,8 @@
       "disease_keys": ["Pneumococcal"],
       "default_manufacturer": null,
       "is_common": true,
-      "display_order": 50
+      "display_order": 50,
+      "names": {"pl": "Szczepionka skoniugowana przeciwko pneumokokom"}
     },
     {
       "who_code": "PolioVaccineInactivatedIPV",
@@ -521,7 +614,8 @@
       "disease_keys": ["Polio"],
       "default_manufacturer": null,
       "is_common": true,
-      "display_order": 55
+      "display_order": 55,
+      "names": {"pl": "Szczepionka inaktywna przeciwko poliomyelitis (IPV)"}
     },
     {
       "who_code": "PolioVaccineInactivatedSabinsIPV",
@@ -534,7 +628,8 @@
       "disease_keys": ["Polio"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka inaktywna przeciwko poliomyelitis (sIPV)"}
     },
     {
       "who_code": "PolioVaccineNovelOralnOPVType2",
@@ -547,7 +642,8 @@
       "disease_keys": ["Polio"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Nowa szczepionka doustna przeciwko poliomyelitis typ 2 (nOPV2)"}
     },
     {
       "who_code": "PolioVaccineOralOPVBivalentTypes1and3",
@@ -560,7 +656,8 @@
       "disease_keys": ["Polio"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka doustna przeciwko poliomyelitis typów 1 i 3 (bOPV)"}
     },
     {
       "who_code": "PolioVaccineOralOPVMonovalentType1",
@@ -573,7 +670,8 @@
       "disease_keys": ["Polio"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka doustna przeciwko poliomyelitis typ 1 (mOPV1)"}
     },
     {
       "who_code": "PolioVaccineOralOPVMonovalentType2",
@@ -586,7 +684,8 @@
       "disease_keys": ["Polio"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka doustna przeciwko poliomyelitis typ 2 (mOPV2)"}
     },
     {
       "who_code": "PolioVaccineOralOPVMonovalentType3",
@@ -599,7 +698,8 @@
       "disease_keys": ["Polio"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka doustna przeciwko poliomyelitis typ 3 (mOPV3)"}
     },
     {
       "who_code": "PolioVaccineOralOPVTrivalent",
@@ -612,7 +712,8 @@
       "disease_keys": ["Polio"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka doustna przeciwko poliomyelitis (tOPV)"}
     },
     {
       "who_code": "Rabies",
@@ -625,7 +726,8 @@
       "disease_keys": ["Rabies"],
       "default_manufacturer": null,
       "is_common": true,
-      "display_order": 60
+      "display_order": 60,
+      "names": {"pl": "Szczepionka przeciwko wściekliźnie"}
     },
     {
       "who_code": "Rotavirus",
@@ -638,7 +740,8 @@
       "disease_keys": ["Rotavirus"],
       "default_manufacturer": null,
       "is_common": true,
-      "display_order": 65
+      "display_order": 65,
+      "names": {"pl": "Szczepionka przeciwko rotawirusom"}
     },
     {
       "who_code": "Rotavirusliveattenuated",
@@ -651,7 +754,8 @@
       "disease_keys": ["Rotavirus"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka przeciwko rotawirusom (żywa osłabiona)"}
     },
     {
       "who_code": "Rubella",
@@ -664,7 +768,8 @@
       "disease_keys": ["Rubella"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka przeciw różyczce"}
     },
     {
       "who_code": "SmallpoxandMpoxvaccineLiveModifiedVacciniaVirusAnkara",
@@ -677,7 +782,8 @@
       "disease_keys": ["Smallpox", "Mpox"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka przeciw ospie prawdziwej i mpox (MVA)"}
     },
     {
       "who_code": "TetanusToxoid",
@@ -690,7 +796,8 @@
       "disease_keys": ["Tetanus"],
       "default_manufacturer": null,
       "is_common": true,
-      "display_order": 70
+      "display_order": 70,
+      "names": {"pl": "Szczepionka tężcowa (TT)"}
     },
     {
       "who_code": "TyphoidConjugate",
@@ -703,7 +810,8 @@
       "disease_keys": ["Typhoid"],
       "default_manufacturer": null,
       "is_common": true,
-      "display_order": 75
+      "display_order": 75,
+      "names": {"pl": "Szczepionka skoniugowana przeciwko durowi brzusznemu"}
     },
     {
       "who_code": "Varicella",
@@ -716,7 +824,8 @@
       "disease_keys": ["Varicella"],
       "default_manufacturer": null,
       "is_common": true,
-      "display_order": 80
+      "display_order": 80,
+      "names": {"pl": "Szczepionka przeciw ospy wietrznej"}
     },
     {
       "who_code": "YellowFever",
@@ -729,7 +838,8 @@
       "disease_keys": ["Yellow Fever"],
       "default_manufacturer": null,
       "is_common": true,
-      "display_order": 85
+      "display_order": 85,
+      "names": {"pl": "Szczepionka przeciwko żółtej gorączce"}
     },
     {
       "who_code": "cholerainactivatedoral",
@@ -742,7 +852,8 @@
       "disease_keys": ["Cholera"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka doustna przeciwko cholerze (inaktywna)"}
     },
     {
       "who_code": null,
@@ -755,7 +866,8 @@
       "disease_keys": ["Tetanus", "Diphtheria", "Pertussis"],
       "default_manufacturer": null,
       "is_common": true,
-      "display_order": 17
+      "display_order": 17,
+      "names": {"pl": "Szczepionka Tdap (dorośli)"}
     },
     {
       "who_code": null,
@@ -768,7 +880,8 @@
       "disease_keys": ["Shingles"],
       "default_manufacturer": null,
       "is_common": true,
-      "display_order": 6
+      "display_order": 6,
+      "names": {"pl": "Szczepionka przeciwko półpaścowi (rekombinowana)"}
     },
     {
       "who_code": null,
@@ -781,7 +894,8 @@
       "disease_keys": ["Shingles"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka przeciwko półpaścowi (żywa osłabiona)"}
     },
     {
       "who_code": null,
@@ -794,7 +908,8 @@
       "disease_keys": ["Measles", "Mumps", "Rubella", "Varicella"],
       "default_manufacturer": null,
       "is_common": true,
-      "display_order": 8
+      "display_order": 8,
+      "names": {"pl": "Szczepionka przeciw odrze, śwince, różyczce i ospy wietrznej"}
     },
     {
       "who_code": null,
@@ -807,7 +922,8 @@
       "disease_keys": ["Hepatitis A", "Hepatitis B"],
       "default_manufacturer": null,
       "is_common": true,
-      "display_order": 37
+      "display_order": 37,
+      "names": {"pl": "Szczepionka przeciw WZW A i WZW B"}
     },
     {
       "who_code": null,
@@ -820,7 +936,8 @@
       "disease_keys": ["Diphtheria", "Tetanus", "Pertussis", "Polio"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka DTaP-IPV"}
     },
     {
       "who_code": null,
@@ -833,7 +950,8 @@
       "disease_keys": ["Diphtheria", "Tetanus", "Pertussis", "Polio", "Hib"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka DTaP-IPV/Hib"}
     },
     {
       "who_code": null,
@@ -846,7 +964,8 @@
       "disease_keys": ["RSV"],
       "default_manufacturer": null,
       "is_common": true,
-      "display_order": 4
+      "display_order": 4,
+      "names": {"pl": "Szczepionka przeciwko RSV"}
     },
     {
       "who_code": null,
@@ -859,7 +978,8 @@
       "disease_keys": ["Pneumococcal"],
       "default_manufacturer": null,
       "is_common": true,
-      "display_order": 51
+      "display_order": 51,
+      "names": {"pl": "Szczepionka polisacharydowa przeciwko pneumokokom (PPSV23)"}
     },
     {
       "who_code": null,
@@ -872,7 +992,8 @@
       "disease_keys": ["Typhoid"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka polisacharydowa przeciwko durowi brzusznemu (Vi)"}
     },
     {
       "who_code": null,
@@ -885,7 +1006,8 @@
       "disease_keys": ["Tick-borne Encephalitis"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka przeciwko kleszczowemu zapaleniu mózgu (dorośli)"}
     },
     {
       "who_code": null,
@@ -898,7 +1020,8 @@
       "disease_keys": ["Tick-borne Encephalitis"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka przeciwko kleszczowemu zapaleniu mózgu (dzieci)"}
     },
     {
       "who_code": null,
@@ -911,7 +1034,8 @@
       "disease_keys": ["Meningococcal"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka przeciwko meningokokom A+C (polisacharydowa)"}
     },
     {
       "who_code": null,
@@ -924,7 +1048,8 @@
       "disease_keys": ["Diphtheria", "Tetanus", "Polio"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka DT-IPV"}
     },
     {
       "who_code": null,
@@ -937,7 +1062,8 @@
       "disease_keys": ["Diphtheria", "Tetanus", "Pertussis", "Hib"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka DTaP-Hib"}
     },
     {
       "who_code": null,
@@ -950,7 +1076,8 @@
       "disease_keys": ["Hepatitis A", "Typhoid"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka przeciw WZW A i durowi brzusznemu"}
     },
     {
       "who_code": null,
@@ -963,7 +1090,8 @@
       "disease_keys": ["Hepatitis B", "Hib"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka przeciw WZW B i Hib"}
     },
     {
       "who_code": null,
@@ -976,7 +1104,8 @@
       "disease_keys": ["Measles", "Mumps"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka przeciw śwince i odrze"}
     },
     {
       "who_code": null,
@@ -989,7 +1118,8 @@
       "disease_keys": ["Diphtheria", "Tetanus", "Hib"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka DT-Hib"}
     },
     {
       "who_code": null,
@@ -1002,7 +1132,8 @@
       "disease_keys": ["Diphtheria", "Tetanus", "Polio"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka Td-IPV"}
     },
     {
       "who_code": null,
@@ -1015,7 +1146,8 @@
       "disease_keys": ["Diphtheria", "Tetanus", "Hib", "Polio"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka DT-Hib-IPV"}
     },
     {
       "who_code": null,
@@ -1028,7 +1160,8 @@
       "disease_keys": ["Tetanus", "Diphtheria", "Pertussis", "Hib"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka Tdap-Hib"}
     },
     {
       "who_code": null,
@@ -1041,7 +1174,8 @@
       "disease_keys": ["Tetanus", "Diphtheria", "Pertussis", "Polio"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka Tdap-IPV"}
     },
     {
       "who_code": null,
@@ -1054,7 +1188,8 @@
       "disease_keys": ["Tetanus", "Diphtheria", "Pertussis", "Hib", "Polio"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka Tdap-Hib-IPV"}
     },
     {
       "who_code": null,
@@ -1067,7 +1202,8 @@
       "disease_keys": ["Chikungunya"],
       "default_manufacturer": null,
       "is_common": false,
-      "display_order": null
+      "display_order": null,
+      "names": {"pl": "Szczepionka przeciwko wirusowi chikungunya"}
     },
     {
       "who_code": null,
@@ -1080,7 +1216,8 @@
       "disease_keys": ["Meningococcal"],
       "default_manufacturer": null,
       "is_common": true,
-      "display_order": 46
+      "display_order": 46,
+      "names": {"pl": "Szczepionka przeciwko meningokokom B"}
     },
     {
       "who_code": null,
@@ -1093,7 +1230,8 @@
       "disease_keys": ["Meningococcal"],
       "default_manufacturer": null,
       "is_common": true,
-      "display_order": 47
+      "display_order": 47,
+      "names": {"pl": "Szczepionka przeciwko meningokokom ABCWY"}
     }
   ]
 }

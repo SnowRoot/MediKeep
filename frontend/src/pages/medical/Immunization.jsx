@@ -43,10 +43,13 @@ import {
 } from '../../components/medical/immunizations';
 import { ImmunizationHistoryTab } from '../../components/medical/immunizations/history';
 import { usePatientPermissions } from '../../hooks/usePatientPermissions';
-import { getVaccineByName } from '../../constants/vaccineLibrary';
+import {
+  getVaccineByName,
+  getVaccineDisplayName,
+} from '../../constants/vaccineLibrary';
 
 const Immunization = () => {
-  const { t } = useTranslation(['common', 'shared']);
+  const { t, i18n } = useTranslation(['common', 'shared']);
   const { isViewOnly, viewOnlyTooltip } = usePatientPermissions();
   const { formatDate } = useDateFormat();
   const [viewMode, setViewMode] = usePersistedViewMode('immunizations');
@@ -623,8 +626,11 @@ const Immunization = () => {
                     onEdit={handleEditImmunization}
                     onDelete={handleDeleteImmunization}
                     formatters={{
-                      vaccine_name: (value, item) =>
-                        immunizationFormatters.immunization_name(value, item),
+                      vaccine_name: value => (
+                        <span style={{ fontWeight: 600, minWidth: 150 }}>
+                          {getVaccineDisplayName(value, i18n.language) || '-'}
+                        </span>
+                      ),
                       date_administered:
                         immunizationFormatters.administration_date,
                       expiration_date: immunizationFormatters.date,

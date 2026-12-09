@@ -2,11 +2,12 @@
  * Tests for the vaccine library search and autocomplete helpers.
  *
  * Covers exact matches, brand-name lookups via common_names, the is_common
- * boost on tie-breaks, autocomplete formatting, and the extractor that
- * round-trips "Vaccine Name (SHORT)" back to a canonical name.
+ * boost on tie-breaks, autocomplete formatting, the extractor that
+ * round-trips "Vaccine Name (SHORT)" back to a canonical name, and the
+ * localized display-name helpers (library v1.6.0+).
  */
 
-import { describe, test, expect } from 'vitest';
+import { describe, test, expect, afterEach } from 'vitest';
 import {
   searchVaccines,
   getVaccineByName,
@@ -15,7 +16,24 @@ import {
   getAutocompleteOptions,
   extractVaccineName,
   getMatchedCommonName,
+  getVaccineDisplayName,
+  getDiseaseDisplayName,
+  getComponentDisplayName,
+  getCategoryDisplayName,
+  VACCINE_LIBRARY,
 } from '../vaccineLibrary';
+import vaccineLibraryData from '../../../../shared/data/vaccine_library.json';
+import i18n from '../../i18n/config';
+
+// setupTests.js mocks ./i18n/config with a plain object exposing `language`.
+// Cast around the real i18next instance type so tests can flip the locale.
+const setLocale = (lang: string) => {
+  (i18n as unknown as { language: string }).language = lang;
+};
+
+afterEach(() => {
+  setLocale('en');
+});
 
 describe('searchVaccines', () => {
   test('exact short_name match ranks first ("MMR")', () => {
@@ -189,5 +207,102 @@ describe('getMatchedCommonName', () => {
 
   test('returns undefined for empty query', () => {
     expect(getMatchedCommonName('Covid-19', '   ')).toBeUndefined();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Localized display names (library v1.6.0+). Assertions are data-driven
+// against the real JSON so corrected translations keep these green.
+// ---------------------------------------------------------------------------
+
+describe('localized display names', () => {
+  const anyPlEntry = VACCINE_LIBRARY.find(v => v.names?.pl);
+
+  test('getVaccineDisplayName resolves from the names map', () => {
+    expect(anyPlEntry).toBeDefined();
+    expect(getVaccineDisplayName(anyPlEntry!.vaccine_name, 'pl')).toBe(
+      anyPlEntry!.names!.pl
+    );
+  });
+
+  test('getVaccineDisplayName normalizes region tags', () => {
+    expect(getVaccineDisplayName(anyPlEntry!.vaccine_name, 'pl-PL')).toBe(
+      anyPlEntry!.names!.pl
+    );
+  });
+
+  test('getVaccineDisplayName falls back to the canonical name', () => {
+    expect(getVaccineDisplayName(anyPlEntry!.vaccine_name, 'de')).toBe(
+      anyPlEntry!.vaccine_name
+    );
+    expect(getVaccineDisplayName('Not A Real Vaccine', 'pl')).toBe(
+      'Not A Real Vaccine'
+    );
+    // 'en' is never stored in the JSON — English passes through untouched.
+    expect(getVaccineDisplayName(anyPlEntry!.vaccine_name, 'en')).toBe(
+      anyPlEntry!.vaccine_name
+    );
+  });
+
+  test('getDiseaseDisplayName resolves mapped keys', () => {
+    const maps = vaccineLibraryData.disease_names ?? {};
+    const key = Object.keys(maps)[0];
+    expect(key).toBeDefined();
+    expect(getDiseaseDisplayName(key, 'pl')).toBe(maps[key].pl);
+    expect(getDiseaseDisplayName('Nonexistent Disease', 'pl')).toBe(
+      'Nonexistent Disease'
+    );
+  });
+
+  test('getComponentDisplayName resolves mapped components', () => {
+    const maps = vaccineLibraryData.component_names ?? {};
+    const key = Object.keys(maps)[0];
+    expect(getComponentDisplayName(key, 'pl')).toBe(maps[key].pl);
+    expect(getComponentDisplayName('Unobtainium', 'pl')).toBe('Unobtainium');
+  });
+
+  test('getCategoryDisplayName resolves mapped categories', () => {
+    const maps = vaccineLibraryData.category_names ?? {};
+    const key = Object.keys(maps)[0];
+    expect(getCategoryDisplayName(key, 'pl')).toBe(maps[key].pl);
+    expect(getCategoryDisplayName('Alien', 'pl')).toBe('Alien');
+  });
+});
+
+describe('searchVaccines with localized matching', () => {
+  // Find a vaccine whose diseases are translated, to exercise the
+  // disease-name indexing path (inflected vaccine names still match).
+  const influenza = VACCINE_LIBRARY.find(v =>
+    (v.disease_keys ?? []).includes('Influenza')
+  );
+
+  test('localized disease term matches ("grypa" → influenza) under pl', () => {
+    expect(influenza).toBeDefined();
+    setLocale('pl');
+    const shortNames = searchVaccines('grypa').map(v => v.short_name);
+    expect(shortNames).toContain(influenza!.short_name);
+  });
+
+  test('localized terms do not match under en (fallback locale)', () => {
+    // Default mock locale is 'en'; "grypa" matches nothing.
+    expect(searchVaccines('grypa')).toEqual([]);
+  });
+
+  test('English match outranks localized match under pl', () => {
+    setLocale('pl');
+    // 'flu' is a substring of the English short_name; the localized hint
+    // ("Grypa") must not demote the English hit.
+    const results = searchVaccines('flu');
+    expect(results.map(v => v.short_name)).toContain(influenza!.short_name);
+    expect(results[0].vaccine_name.toLowerCase()).toContain('flu');
+  });
+
+  test('localized vaccine-name prefix matches under pl', () => {
+    expect(influenza).toBeDefined();
+    setLocale('pl');
+    // pl name is "Szczepionka przeciw grypie ..." — the prefix "szcz" only
+    // matches via the localized-name scoring tier.
+    const results = searchVaccines('szcz');
+    expect(results.map(v => v.vaccine_name)).toContain(influenza!.vaccine_name);
   });
 });

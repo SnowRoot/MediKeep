@@ -59,6 +59,7 @@ from app.services.report_fonts import (
     THAI_NORMAL_FONT_PATHS,
 )
 from app.services.report_translations import get_translator
+from app.services.vaccine_localization import get_vaccine_display_name
 from app.utils.notes_markdown import (
     MARKDOWN_FIELDS_BY_SECTION,
     NESTED_MARKDOWN_FIELDS,
@@ -2119,11 +2120,17 @@ class CustomReportPDFGenerator:
         for vaccine, doses in vaccines_by_type.items():
             doses.sort(key=lambda x: x.get("date_administered", ""), reverse=True)
 
+            # Grouping and the booster keyword check stay on the English
+            # canonical name; only the rendered header is localized.
+            vaccine_display = get_vaccine_display_name(
+                vaccine, self.translator.language
+            )
+
             # Show vaccine series header if multiple doses
             if len(doses) > 1:
                 story.append(
                     Paragraph(
-                        f"<b><i>{vaccine} Series ({len(doses)} doses)</i></b>",
+                        f"<b><i>{vaccine_display} Series ({len(doses)} doses)</i></b>",
                         self.styles["CustomBody"],
                     )
                 )
@@ -2140,7 +2147,7 @@ class CustomReportPDFGenerator:
                 if len(doses) > 1 and dose_num:
                     header_parts.append(f"<b>Dose {dose_num}:</b>")
                 else:
-                    header_parts.append(f"<b>{vaccine}</b>")
+                    header_parts.append(f"<b>{vaccine_display}</b>")
 
                 if date:
                     header_parts.append(f"- {date}")
